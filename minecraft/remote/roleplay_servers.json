@@ -1,0 +1,74 @@
+{
+  "lotc": {
+    "name": "Lord of the Craft",
+    "host": "mc.lotc.co",
+    "directMessageCommand": "/msg",
+    "localSpeechRange": 20,
+    "journeys": [{
+      "id": "azuras-norland-capital",
+      "destination": "Verdrgrad",
+      "realm": "Kingdom of Norland",
+      "culture": "Highlander",
+      "region": "norland",
+      "dimension": "lotc:overworld",
+      "position": [219, 79, -1845],
+      "radius": 12,
+      "passage": "Northeast Passage",
+      "hub": {"entry": [563, 7, 3093], "hall": [530, 16, 3093], "pillar": [500, 18, 3081], "radius": 152},
+      "roadMap": "https://map.farglade.com/",
+      "road": [
+        [852,-1592],[860,-1604],[858,-1612],[836,-1630],[816,-1642],[806,-1668],[790,-1684],[776,-1694],
+        [760,-1706],[746,-1720],[734,-1726],[714,-1726],[694,-1724],[686,-1720],[656,-1720],[634,-1744],
+        [624,-1770],[598,-1796],[578,-1812],[550,-1816],[540,-1822],[536,-1846],[526,-1856],[512,-1884],
+        [512,-1918],[530,-1946],[536,-1970],[520,-1988],[506,-2006],[506,-2016],[496,-2024],[498,-2050],
+        [486,-2062],[480,-2062],[472,-2050],[464,-2048],[440,-2052],[432,-2058],[416,-2060],[394,-2036],
+        [370,-2018],[368,-2010],[344,-1982],[334,-1956],[326,-1948],[312,-1944],[290,-1924],[272,-1924],
+        [242,-1910],[222,-1908],[220,-1876],[218,-1844]
+      ],
+      "hillsideApproach": [[231.5,11.875,-1893.5],[243.5,15,-1890.5],[255.5,15,-1887.5],[269.5,16,-1886.5],
+        [279.5,16,-1881.5],[285.5,17,-1872.5],[285.5,20.5,-1857.5],[285.5,24.5,-1842.5],
+        [285.5,27,-1827.5],[279.5,28,-1818.5],[276.5,32,-1806.5],[270.5,33,-1797.5],
+        [256.5,37,-1796.5],[243.5,43,-1798.5],[234.5,50,-1792.5],[234.5,56,-1777.5],
+        [220.5,63.5,-1776.5],[213.5,68,-1776.5]],
+      "registerCheckpoint": true,
+      "nationPillar": [258,100,-2132],
+      "checkpointNames": ["Norland", "Verdrgrad", "Verdegrad", "Kingdom of Norland"],
+      "pillarSearch": [[219,-1865],[219,-1898],[219,-1932],[219,-1964],[219,-1996],[219,-2030],[219,-2063],[221,-2089],[229,-2114],[253,-2144],[223,-2150],[194,-2158],[161,-2170],[119,-2183]],
+      "directions": "Follow the Norland road to Tancred’s Crossing, then cross the bridge to the city gate.",
+      "source": "https://www.lordofthecraft.net/forums/topic/261689-the-fortress-city-of-verdegrad/"
+    }, {
+      "id": "azuras-viru", "destination": "Viru", "realm": "Idunia",
+      "dimension": "lotc:overworld", "position": [-1315, 0, -99], "horizontalMarker": true,
+      "radius": 18, "registerCheckpoint": true,
+      "directions": "Follow the city entrance marked by the people of Viru.",
+      "source": "https://www.lordofthecraft.net/forums/topic/264191-presenting-land%E2%9A%A1kar-the-best-band-in-azuras-live-in-viru/"
+    }, {
+      "id": "azuras-babblebrook", "destination": "Babblebrook", "realm": "Urguan",
+      "dimension": "lotc:overworld", "position": [1138, 0, 473], "horizontalMarker": true,
+      "radius": 18, "registerCheckpoint": true,
+      "directions": "Follow the published directions to the Musin town of Babblebrook.",
+      "source": "https://www.lordofthecraft.net/forums/topic/263890-land%E2%9A%A1kar-live-in-babblebrook/"
+    }],
+    "commands": ["/help", "/chat list"],
+    "syntax": "Use #rp for speech within 20 blocks. #w, #q and #s change the volume. #looc is local out of character and #ooc is global out of character. A prefix on its own changes your channel. A prefix followed by text routes just that line.",
+    "example": "#rp \"Who keeps the lanterns lit here?\"",
+    "style": "The mansion starts in Always style. Quote speech and leave actions outside the quotes. Change your style with /chat settings emotestyle always, explicit, or quotations.",
+    "access": "For a staff-approved live session, use the selected persona and nearby in-character channels. The administration’s published draft asks players to author their own live dialogue and emotes.",
+    "guide": "https://www.lordofthecraft.net/forums/topic/262072-chat-plugin-basics-guide/",
+    "rules": "https://www.lordofthecraft.net/rules/roleplay-r19/",
+    "policy": "https://www.lordofthecraft.net/forums/topic/270683-community-feedback-creating-ai-content-guidelines/"
+  },
+  "fables": {
+    "name": "Fables & Fantasy RP",
+    "host": "play.fablesfantasyrp.com",
+    "publishedMinimum": "1.21.5",
+    "commands": ["/help"],
+    "syntax": "Send $ic, $looc or $ooc on its own to select in-character, local out-of-character or global out-of-character chat. In IC, use #w, #q or #s on a line, or select $ic#w, $ic#q or $ic#s to keep that volume.",
+    "example": "$ic\n*sets down a lantern. \"Which road leads to the market?\"",
+    "style": "Plain IC text is speech. Start an emote with an asterisk and quote speech within it. Normal IC reaches 15 blocks. The wiki gives both 10 and 15 for local OOC. The mansion uses 10.",
+    "access": "The published core rules prohibit botting mods and alternate accounts. The mansion supports independent practice with these channels.",
+    "guide": "https://fablesfantasyrp.com/wiki/The_Chat_System",
+    "rules": "https://forums.fablesfantasyrp.com/index.php?threads/core-rules.12/",
+    "policy": "https://fablesfantasyrp.com/wiki/Starting_Guide"
+  }
+}

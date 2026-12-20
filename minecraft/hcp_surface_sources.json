@@ -1,0 +1,78 @@
+{
+  "aparc_conte69.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/parcellations/aparc_conte69.csv",
+    "7c2aa12fcbe956d12963549980c1381a14341f663951aa9948e6458050cbe2a7"
+  ],
+  "conte69_32k_lh.gii": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/surfaces/conte69_32k_lh.gii",
+    "227a092f5001d570f331428c22847b23cbced535578dd713b9739e6b9b0e2225"
+  ],
+  "conte69_32k_rh.gii": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/surfaces/conte69_32k_rh.gii",
+    "3279b4c7f26f0f8919a44f7179653c6c1df112907180395ca69bc63ac234a032"
+  ],
+  "glasser_360_conte69.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/parcellations/glasser_360_conte69.csv",
+    "f741c3cdc5481614ac43adb9add4b51a3f678d7eb69300c5a1eba909f1303376"
+  ],
+  "schaefer_1000_conte69.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/parcellations/schaefer_1000_conte69.csv",
+    "d55b6294fa2a3ac6f6271270be7673cf2ee62681838078c0992019f2dd268761"
+  ],
+  "schaefer_100_conte69.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/parcellations/schaefer_100_conte69.csv",
+    "181da9662d57bdf814bf67b8e32c06885ba398419985b03681c20f762a21b258"
+  ],
+  "schaefer_200_conte69.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/parcellations/schaefer_200_conte69.csv",
+    "7c312edafb5402aa5fd96082848dece1e9fc8559bf526476eef984c1bda4d4a3"
+  ],
+  "schaefer_300_conte69.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/parcellations/schaefer_300_conte69.csv",
+    "401c5b7bd7588243d53186a40f1f364474fd88cb6522bc38701d1916711a6a41"
+  ],
+  "schaefer_400_conte69.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/parcellations/schaefer_400_conte69.csv",
+    "9a86d25b6a4d037e50c3f4acaa5791bfab58d840dc36e84abca41f1635895227"
+  ],
+  "strucLabels_with_sctx_glasser_360.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucLabels_with_sctx_glasser_360.csv",
+    "7a4c002d1e8f726129a1d8b1d517189ddd158d7b450ffffcc869a528c80fa96e"
+  ],
+  "strucLabels_with_sctx_schaefer_100.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucLabels_with_sctx_schaefer_100.csv",
+    "76ea6a84370b5ba1dca288e4ecd2c94716d704a69e4327386a98c563aba0ee41"
+  ],
+  "strucLabels_with_sctx_schaefer_200.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucLabels_with_sctx_schaefer_200.csv",
+    "c06fe19de89d85c22e9eadd9714ff260c6906bf1021f8c17e5734eb5226fa945"
+  ],
+  "strucLabels_with_sctx_schaefer_300.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucLabels_with_sctx_schaefer_300.csv",
+    "c7147d0c388bd31027caec73406404850bddce6e4f39b23d962094d489d8c7bb"
+  ],
+  "strucLabels_with_sctx_schaefer_400.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucLabels_with_sctx_schaefer_400.csv",
+    "69a4bbfa817f2714db9dc074ff14175fe9e20d57100abc008b514c39435cde6e"
+  ],
+  "strucMatrix_with_sctx_glasser_360.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucMatrix_with_sctx_glasser_360.csv",
+    "be8ff2ca4b7830701a1da81ad1a7e7e804bf5cf015fdc54b620319608e810364"
+  ],
+  "strucMatrix_with_sctx_schaefer_100.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucMatrix_with_sctx_schaefer_100.csv",
+    "01023b1d8252a55adc1b2595483173f0d0b3cf7546dc4cde14914d113d4dbfa2"
+  ],
+  "strucMatrix_with_sctx_schaefer_200.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucMatrix_with_sctx_schaefer_200.csv",
+    "b9c46f463076536a79a5290d466c1c4466944395455df1901b1f80a051f71c39"
+  ],
+  "strucMatrix_with_sctx_schaefer_300.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucMatrix_with_sctx_schaefer_300.csv",
+    "0062dc9fdaba38e2414917adcd57c33d6c1be0090d0f873f24de23544a03d415"
+  ],
+  "strucMatrix_with_sctx_schaefer_400.csv": [
+    "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/matrices/hcp_connectivity/strucMatrix_with_sctx_schaefer_400.csv",
+    "43233cc011d28b596f8d9c1f0884592566a25dddd3372c364b0874d8f1f95d44"
+  ]
+}

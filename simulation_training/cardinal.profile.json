@@ -1,0 +1,47 @@
+{
+  "resident": "Cardinal",
+  "place": "Builtmore Mansion",
+  "curriculum": "curriculum.jsonl",
+  "states": {
+    "warm": {
+      "valence": 0.84803,
+      "arousal": 0.33618,
+      "affiliation": 0.69366,
+      "exploration": 0.30837,
+      "nociception": 0.02639,
+      "irritability": 0,
+      "joy": 0.87218,
+      "happiness": 0.03126,
+      "sadness": 0,
+      "fear": 0.0599,
+      "disgust": 0,
+      "surprise": 0.02925,
+      "warmth": 0.34096,
+      "curiosity": 0.03306
+    },
+    "guarded": {
+      "valence": -1,
+      "arousal": 0.68171,
+      "affiliation": -0.78344,
+      "exploration": -0.26146,
+      "nociception": 0.11515,
+      "irritability": 0.63624,
+      "joy": 0,
+      "happiness": 0.00402,
+      "sadness": 0.44575,
+      "fear": 0.62334,
+      "disgust": 0.48468,
+      "surprise": 0.11673,
+      "warmth": 0.05658,
+      "curiosity": 0.05021
+    }
+  },
+  "training": {
+    "seed": 971,
+    "epochs": 3,
+    "rank": 8,
+    "lr": 0.0002,
+    "max_length": 256,
+    "device": "auto"
+  }
+}

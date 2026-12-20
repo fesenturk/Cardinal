@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardinal’s courtyard</title>
+<style>
+:root{color-scheme:light;--ink:#23382d;--muted:#526451;--paper:#f8f7ef;--line:#d7dcce;--green:#28553d;--leaf:#829a74}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Inter","Segoe UI",sans-serif}
+main{max-width:1040px;margin:auto;padding:32px 28px 48px}header{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+h1,h2{margin:0;font-family:"STIX Two Text",Georgia,serif;font-weight:500}h1{font-size:clamp(30px,5vw,48px);line-height:1.12}h2{font-size:25px;margin:0 0 10px}
+a{color:var(--green)}.layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:32px}
+[hidden]{display:none!important}canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#e6e9d9}
+.key{font-size:13px;color:var(--muted);margin:7px 0 18px}.key b{color:#a24d2f}.key i{color:#406b70;font-style:normal}
+.facts{margin:8px 0 14px;color:var(--muted)}.meters{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}meter{display:block;width:78px;accent-color:var(--green)}
+.meters label{font-size:12px}button{border:0;border-radius:5px;background:var(--green);color:white;font:inherit;padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}textarea{width:100%;border:1px solid #abb9a6;border-radius:5px;background:white;color:var(--ink);padding:10px;font:inherit;resize:vertical}
+label[for=utterance]{display:block;font-weight:600;margin:18px 0 5px}
+#dialogue{max-height:320px;overflow-y:auto;border-block:1px solid var(--line);padding:8px 0}#dialogue p{margin:9px 0}#dialogue strong{color:var(--green)}
+#status{min-height:1.5em;font-size:14px;color:var(--muted)}ul{padding-left:20px}li{margin:4px 0}
+@media(max-width:700px){main{padding:18px}.layout{grid-template-columns:1fr;gap:16px}header{align-items:center}canvas{max-width:450px}}
+</style></head><body><main>
+<header><h1 id="world-title">Cardinal’s courtyard</h1><a href="/brain">Brain activity</a><a href="http://127.0.0.1:8080" target="_blank" rel="noreferrer">Open WebUI</a></header>
+<div class="layout"><section aria-label="Courtyard and resident">
+<canvas id="map" width="480" height="480" aria-label="Sixteen by sixteen courtyard map"></canvas>
+<p class="key" id="map-key"><b>● Cardinal</b> &nbsp; <i>● Mara</i> &nbsp; The light square marks Cardinal’s local view.</p>
+<p id="game-location" class="facts" hidden></p>
+<h2>What Cardinal notices</h2><p id="perception"></p><p id="sensations"></p><p id="weather" class="facts"></p>
+<div class="meters"><label>Thirst<meter id="thirst" max="1"></meter></label><label>Hunger<meter id="hunger" max="1"></meter></label><label>Fatigue<meter id="tired" max="1"></meter></label><label>Acute injury<meter id="fast" max="1"></meter></label><label>Soreness<meter id="soreness" max="1"></meter></label><label>Neural distress<meter id="distress" max="1"></meter></label><label>Warmth<meter id="warmth" max="1"></meter></label><label>Unease<meter id="unease" max="1"></meter></label><label>Curiosity<meter id="curiosity" max="1"></meter></label><label>Startle<meter id="startle" max="1"></meter></label></div>
+<button id="advance" type="button">Advance one turn</button></section>
+<section><h2>Conversation</h2><div id="dialogue" aria-live="polite"></div><p id="live-voice" class="facts" hidden></p>
+<form id="speech"><label for="utterance">Speak to Cardinal</label><textarea id="utterance" rows="3" required></textarea><button id="send" type="submit">Speak</button></form>
+<p id="status" aria-live="polite"></p><h2>Recent memories</h2><ul id="memories"></ul>
+</section></div></main>
+<script>
+const el=id=>document.getElementById(id), map=el('map'), ctx=map.getContext('2d');
+function draw(s){
+ const unit=map.width/s.width, cx=x=>(x+.5)*unit, cy=y=>(y+.5)*unit;
+ ctx.clearRect(0,0,map.width,map.height);
+ for(let x=0;x<s.width;x++) for(let y=0;y<s.width;y++){
+   ctx.fillStyle=(x+y)%2?'#d5ddbd':'#dbe1c5';ctx.fillRect(x*unit,y*unit,unit,unit);
+   if((x>=6&&x<=9)||(y>=7&&y<=9)){ctx.fillStyle='#dbc9a8';ctx.fillRect(x*unit,y*unit,unit,unit);}
+ }
+ ctx.fillStyle='#b3c5a7';for(const [x,y] of s.cover)ctx.fillRect(x*unit,y*unit,unit,unit);
+ ctx.fillStyle='#627660';for(const [x,y] of s.walls)ctx.fillRect(x*unit,y*unit,unit,unit);
+ const [x,y]=s.position;ctx.fillStyle='rgba(255,255,248,.37)';ctx.fillRect((x-2)*unit,(y-2)*unit,5*unit,5*unit);
+ ctx.strokeStyle='#839477';ctx.strokeRect((x-2)*unit,(y-2)*unit,5*unit,5*unit);
+ const marks={'drinking fountain':['F','#55888b'],'wooden bench':['B','#87613f'],'pear tree':['P','#638653'],'wicker basket':['K','#ac8153'],'greenhouse door':['G','#497d64'],'Mara':['M','#406b70']};
+ function dot(a,b,letter,color,r){ctx.beginPath();ctx.arc(cx(a),cy(b),r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.fillStyle='white';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(letter,cx(a),cy(b));}
+ for(const [name,place] of Object.entries(s.landmarks)){const [a,b]=place;dot(a,b,...marks[name],10);}
+ dot(x,y,'C','#a24d2f',12);
+ map.title='F fountain · B bench · P pear tree · K wicker basket · G greenhouse · M Mara · C Cardinal';
+}
+let prevDialogue='',revision=0;
+function show(s){
+ const live=s.minecraft.connected, frame=s.minecraft.frame;
+ map.hidden=el('map-key').hidden=el('advance').hidden=live;el('game-location').hidden=!live;
+ el('world-title').textContent=live?'Cardinal in Minecraft':'Cardinal’s courtyard';
+ if(live){el('game-location').textContent=frame.body+' · '+s.position.join(', ')+' · Java '+frame.version+' · 127.0.0.1:25565';}else{draw(s);}
+ const voice=s.minecraft.speech?.text||'';el('live-voice').hidden=!live||!voice;el('live-voice').textContent=voice?'Cardinal · '+voice:'';
+ el('perception').textContent=s.perception;el('sensations').textContent=[s.sensation,s.mood].filter(Boolean).join(' ');
+ el('weather').textContent=live?'World tick '+s.tick+' · Health '+frame.health+(s.minecraft.motor?.action?' · Action: '+s.minecraft.motor.action:''):'Turn '+s.tick+' · '+s.temperature+' °C';
+ for(const key of ['thirst','hunger','tired','fast','soreness','distress','warmth','unease','curiosity','startle']){
+   const m=el(key),v=s[key]??s.injury[key]??s.affect?.[key]??0;m.value=v;m.title=Number(v).toFixed(3);m.parentElement.hidden=live&&['thirst','tired'].includes(key);
+ }
+ const transcript=JSON.stringify(s.dialogue);if(transcript!==prevDialogue){prevDialogue=transcript;
+ const d=el('dialogue'),atBottom=d.scrollHeight-d.scrollTop-d.clientHeight<12;
+ d.replaceChildren();for(const [who,said] of s.dialogue){
+   const p=document.createElement('p'),b=document.createElement('strong');b.textContent=(who==='You'?'Cardinal':who)+'  ';p.append(b,document.createTextNode(said));el('dialogue').append(p);
+ }if(atBottom)d.scrollTop=d.scrollHeight;}
+ el('memories').replaceChildren();for(const m of s.memory.slice(-6).reverse()){const li=document.createElement('li');li.textContent=m.text;el('memories').append(li);}
+}
+async function act(path,fields){
+ revision++;
+ el('advance').disabled=el('send').disabled=true;el('status').textContent=path==='talk'?'Cardinal is answering…':'Cardinal is choosing an action…';
+ try{const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:crypto.randomUUID(),...fields})});
+ const s=await r.json();if(!r.ok)throw Error(s.error||r.statusText);show(s);
+ el('status').textContent=path==='step'?'Cardinal chose to '+s.last.executed+'.':'';if(path==='talk')el('utterance').value='';
+ }catch(e){el('status').textContent=e.message;}finally{revision++;el('advance').disabled=el('send').disabled=false;}
+}
+el('advance').onclick=()=>act('step',{});el('speech').onsubmit=e=>{e.preventDefault();const t=el('utterance').value.trim();if(t)act('talk',{text:t});};
+async function poll(){const id=revision;try{const r=await fetch('/state',{cache:'no-store'});if(!r.ok)throw Error(r.statusText);
+ const state=await r.json();if(id===revision)show(state);}catch(e){if(!prevDialogue)el('status').textContent=e.message;}
+ finally{setTimeout(poll,document.hidden?2500:450);}}
+poll();
+</script></body></html>

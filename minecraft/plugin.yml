@@ -1,0 +1,14 @@
+name: CardinalBridge
+version: '4.5'
+main: local.cardinal.CardinalBridge
+api-version: '26.3'
+softdepend: [GSit, Seasons]
+description: Connects the local Cardinal resident to Minecraft world events.
+commands:
+  cardinal:
+    description: Visit the resident or manage the local research world.
+    usage: /cardinal here|visit|say <message>|roleplay [lotc|fables|off]|status|bite|trial|bind <online player>|npc
+permissions:
+  cardinal.travel.summon:
+    description: Call the resident to your position.
+    default: op

@@ -1,0 +1,30 @@
+{
+  "name": "cardinal-multiplayer-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Java multiplayer body for Cardinal's local resident controller",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test remote.test.js realm_journey.test.js"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "https-proxy-agent": "7.0.6",
+    "minecraft-data": "3.119.0",
+    "minecraft-protocol": "1.68.0",
+    "mineflayer": "4.39.0",
+    "mineflayer-pathfinder": "2.4.5",
+    "node-fetch": "2.7.0",
+    "prismarine-auth": "3.1.1",
+    "prismarine-block": "1.23.0",
+    "prismarine-chat": "1.13.0",
+    "prismarine-chunk": "1.41.0",
+    "prismarine-registry": "1.12.0",
+    "prismarine-viewer": "1.33.0",
+    "puppeteer-core": "24.37.5",
+    "socket.io": "4.8.4",
+    "vec3": "0.1.10"
+  }
+}

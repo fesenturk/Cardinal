@@ -1,0 +1,21 @@
+{
+  "adult attraction": {
+    "image": "adult-kiss.png",
+    "planner_choice": true,
+    "description": "Two adults are kissing. One wears an open linen shirt and the other a low-backed red dress.",
+    "captions": [
+      "Two consenting adults sharing an intimate kiss.",
+      "A couple leaning into each other for a romantic kiss.",
+      "Adult lovers kissing in evening clothes, her shoulders bare.",
+      "A tender embrace and a kiss on the lips.",
+      "Two adults who are attracted to each other kissing."
+    ]
+  },
+  "companionship": {
+    "captions": [
+      "Two friends talking and enjoying each other's company.",
+      "Friends chatting side by side.",
+      "Spending time with a friend."
+    ]
+  }
+}

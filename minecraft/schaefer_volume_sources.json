@@ -1,0 +1,42 @@
+{
+  "schaefer100-labels.txt": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_100Parcels_7Networks_order.txt",
+    "ca212790d0103949c8cfa0f7689f5935cad0d1fbfc06506f1fdf7986bee72786"
+  ],
+  "schaefer100-mni.nii.gz": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_100Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+    "101cb2e643531826e5d52d35751f3cf7134c394b08b8ce0affa259a224350f67"
+  ],
+  "schaefer1000-labels.txt": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_1000Parcels_7Networks_order.txt",
+    "7badc134a11bdcac50cb2cd5d2543c9301d3f9e5a10bd595493931e8eae68463"
+  ],
+  "schaefer1000-mni.nii.gz": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_1000Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+    "4dd1611aebe3a828bcb02474d5b07a05e9cae56a733e707fd1277cfce9a1a380"
+  ],
+  "schaefer200-labels.txt": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_200Parcels_7Networks_order.txt",
+    "42927810db2d272189c63c08927f8b2b4c9eac402f26e08e80d5ce70e7dd29f9"
+  ],
+  "schaefer200-mni.nii.gz": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+    "474accdd951ecf80624cd445a1cb07a3caf93bb581bf55588da6f6e63189f2e7"
+  ],
+  "schaefer300-labels.txt": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_300Parcels_7Networks_order.txt",
+    "29c92430f61c9f43525cf4fb8647db20976469f78a49f653fbe54899016ae367"
+  ],
+  "schaefer300-mni.nii.gz": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_300Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+    "7f7c295a2da320e2a035a7474678ec44a01c330c9009f3e7d2f83ae5b98f9108"
+  ],
+  "schaefer400-labels.txt": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_400Parcels_7Networks_order.txt",
+    "f62cdc9de9696e11bda9fe1cd51fc013b1da27ba180d2dcead8f3fd94bf3cbc1"
+  ],
+  "schaefer400-mni.nii.gz": [
+    "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/eca7bc9f63d732834f74b44beac30af360608347/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+    "359da271b5d569ae76112693ef4f303cb744c5e060306ca45eca40bddacc85ac"
+  ]
+}

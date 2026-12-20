@@ -1,0 +1,1435 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardinal Server Manager</title><link rel="icon" href="/favicon.ico"><style>
+:root{color-scheme:dark;--bg:#101720;--panel:#192330;--edge:#344352;--ink:#eff3f4;--muted:#afbec8;--accent:#83e0c3}*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 26px;border-bottom:1px solid var(--edge);background:#151e29}
+header strong{font-size:20px;letter-spacing:-.4px}header span{color:var(--accent);font-size:13px}
+nav{display:flex;gap:5px;align-items:center;padding:8px 20px;background:#171f2b;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:var(--ink);background:#23313e;border:1px solid var(--edge);border-radius:7px;padding:7px 12px}
+button:hover,button:focus-visible{border-color:var(--accent)}button:disabled{cursor:wait;opacity:.55}
+nav button{background:transparent;border-color:transparent;color:var(--muted)}nav button[aria-current=page]{color:var(--ink);border-color:#50616c;background:#25333f}
+[hidden]{display:none!important}main{max-width:1120px;margin:0 auto;padding:28px 26px 48px}h1{margin:0 0 16px;font-size:30px;letter-spacing:-.6px}h2{margin:0 0 12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card,article{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px 19px}
+.card span,.quiet{color:var(--muted)}.card strong{display:block;margin-top:4px;font-size:20px}article{margin-top:15px}.actions{display:flex;gap:8px;flex-wrap:wrap}.primary{background:var(--accent);color:#102a23;border-color:var(--accent);font-weight:650}
+dl{display:flex;gap:22px;flex-wrap:wrap;margin:0}dt{color:var(--muted);font-size:13px}dd{margin:0}.feedback{min-height:21px;margin:8px 0 0;color:var(--muted)}
+iframe{display:block;width:100%;height:calc(100dvh - 112px);border:0;background:var(--bg)}.deskdialog{white-space:pre-line}
+input{color:var(--ink);background:var(--bg);font:inherit;padding:5px 9px;border:1px solid var(--edge);border-radius:5px;max-width:145px}label{display:inline-flex;align-items:center;gap:7px}
+#travelAtlas .actions{align-items:center;margin:10px 0}#travelAtlas .actions label{display:inline-flex;align-items:center;gap:7px}#travelAtlas input[type=checkbox]{width:auto;margin:0}
+.multiplayer .fields{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 18px}.multiplayer label{display:grid;gap:5px}.multiplayer input{max-width:none;width:16ch}.multiplayer #remoteAddress{width:28ch;max-width:75vw}.multiplayer button:disabled{cursor:not-allowed}a{color:var(--accent)}
+@media(max-width:650px){header{padding:12px 14px}nav{padding:5px;gap:0}nav button{padding:4px 7px}main{padding:18px 12px}.grid{grid-template-columns:1fr}.card{padding:8px 12px}.card strong{font-size:16px}iframe{height:calc(100dvh - 108px)}}
+.chat-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.chat-heading h2{margin:0}
+#gameChat{margin:0;padding:0;list-style:none;max-height:19rem;overflow:auto;scrollbar-gutter:stable}
+#gameChat li{padding:6px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere;white-space:pre-wrap}
+#gameChat small{color:var(--muted);margin-right:.6em}#gameChat strong{margin-right:.45em}#gameChat [data-room=whisper] small{color:#dfb5ec}
+#discordView select,#brainActivityView select{background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:7px 9px;color:var(--ink);font:inherit;max-width:100%}
+#discordView .fields,#brainActivityView .fields{display:flex;align-items:end;flex-wrap:wrap;gap:15px;margin:15px 0}
+#discordView .fields label{display:grid;gap:5px}
+#discordView fieldset{margin:14px 0;border:1px solid var(--edge);border-radius:7px}
+#discordView legend{padding:0 5px}#discordAllowed{display:flex;gap:7px 20px;flex-wrap:wrap;max-height:16rem;overflow:auto}
+#discordView button:disabled{cursor:default}#discordFeedback[data-error=true]{color:#ffb3af}
+#discordView code{overflow-wrap:anywhere}#discordSetup summary{cursor:pointer}
+#discordCredentialForm{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+#discordCredentialForm label{display:grid;gap:4px}#discordCredentialForm input{max-width:100%;width:28ch}
+#discordDraftForm label{display:grid;gap:5px;margin:10px 0}
+#discordDraftForm textarea{width:100%;padding:8px 10px;resize:vertical;background:var(--bg);color:var(--ink);font:inherit;border:1px solid var(--edge);border-radius:6px}
+#discordDraftFeedback[data-error=true]{color:#ffb3af}
+#discordTestFeedback[data-error=true]{color:#ffb3af}#discordTestText{width:min(36ch,100%);max-width:none}
+#discordGraphScroll{margin:12px 0;color:var(--muted)}#discordGraphScroll img{display:block;width:min(100%,900px);height:auto;border-radius:6px}
+#discordGraphFacts{margin:15px 0}#discordGraphFacts dd{overflow-wrap:anywhere}
+#brainAnatomy{margin:16px 0 22px}
+#brainAnatomy .anatomy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.anatomy-card{margin:0;min-width:0;overflow:hidden;background:#101b25;border:1px solid var(--edge);border-radius:8px}
+.anatomy-card h4{font-size:14px;margin:9px 12px 3px}.anatomy-card canvas{width:100%;height:clamp(180px,17vw,230px);display:block;touch-action:none;cursor:grab;outline-offset:-2px}
+.anatomy-card canvas:focus-visible{outline:2px solid var(--accent)}.anatomy-card canvas:active{cursor:grabbing}
+.anatomy-card figcaption{padding:9px 10px 12px;border-top:1px solid var(--edge);line-height:1.5;min-height:66px}
+.anatomy-picker{display:block;position:relative;background:var(--bg);border:1px solid var(--edge);border-radius:5px;padding:6px 24px 6px 8px;color:var(--ink);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.anatomy-picker:after{content:"";position:absolute;right:10px;top:calc(50% - 3px);width:6px;height:6px;border:solid var(--muted);border-width:0 1px 1px 0;transform:rotate(45deg);pointer-events:none}
+.anatomy-picker:focus-within{outline:2px solid var(--accent);outline-offset:1px}.anatomy-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.anatomy-card output{display:block;margin-top:5px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#anatomyHelp{color:var(--muted);font-size:13px;margin:8px 0}.anatomy-key{display:inline-block;width:42px;height:5px;background:linear-gradient(90deg,#d47873,#ffdf75,#fff4ba);vertical-align:middle;margin:0 4px}
+@media(max-width:780px){#brainAnatomy .anatomy-grid{grid-template-columns:1fr}.anatomy-card canvas{height:215px}}
+#discordRegions{margin:14px 0}:is(#discordRegions,#liveRegions) table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+:is(#discordRegions,#liveRegions) th,:is(#discordRegions,#liveRegions) td{padding:6px;text-align:left;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+:is(#discordRegions,#liveRegions) th:nth-last-child(-n+2),:is(#discordRegions,#liveRegions) td:nth-last-child(-n+2){text-align:right}
+#discordEffect{margin:12px 0;color:var(--muted);max-width:78ch}
+#discordMotion{width:min(100%,490px);margin:14px 0}#discordMotion figcaption{font-weight:600;margin-bottom:6px}
+#discordMotion .axis{display:grid;grid-template-columns:1.5em 1fr 5em;align-items:center;gap:8px}
+#discordMotion .track{position:relative;height:10px;background:linear-gradient(to right,#2c3948 49.7%,#a9bdc6 49.7% 50.3%,#2c3948 50.3%);border-radius:3px}
+#discordMotion .track i{position:absolute;top:2px;bottom:2px;background:var(--accent)}#discordMotion output{text-align:right;font-variant-numeric:tabular-nums}
+#discordGraphText{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font:13px/1.5 Consolas,monospace}
+#brainActivityView{max-width:1480px;padding-bottom:16px}#brainActivityView h1{margin:0}#brainActivityView>.chat-heading{flex-wrap:wrap}#brainActivityView #anatomyGrid[hidden]{display:none}
+#faceView{max-width:1230px;padding-top:22px}
+#faceHeader{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+#faceHeader h1{margin:0}#faceStatus{font-size:14px;color:var(--muted)}
+#faceStatus::before{content:"";display:inline-block;width:8px;height:8px;background:#8b98a4;border-radius:50%;margin-right:.5rem}
+#faceView[data-signal=live] #faceStatus::before{background:#83e0c3}
+#faceView[data-signal=frozen] #faceStatus::before{background:#efbb78}
+#facePlate{margin:0;border:1px solid #344754;border-radius:12px;background:#0c141d;overflow:hidden}
+#faceStage{position:relative;min-height:260px;height:clamp(290px,57vh,660px);background:radial-gradient(ellipse at 50% 48%,#172934 0%,#101d27 45%,#0b131b 85%)}
+#faceCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#faceCanvas:active{cursor:grabbing}#faceCanvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#facePlaceholder{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:18px;text-align:center;color:var(--muted);pointer-events:none}
+#facePlate figcaption{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 15px;color:var(--muted);font-size:13px;border-top:1px solid #2b3d48}
+#faceStep{font-variant-numeric:tabular-nums}
+#faceSignals{margin-top:18px}#faceSignals h2{margin-bottom:8px}
+#faceValues{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#faceValues div{padding:8px 11px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+#faceValues dt{text-transform:capitalize}#faceValues dd{font-size:16px;font-variant-numeric:tabular-nums}
+.face-workbench{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:16px;align-items:start}
+#selfIdentity{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px}
+#selfIdentity h2{margin:0}#selfIdentity p.quiet{font-size:13px;margin:4px 0 14px}
+#selfFields{border:0;margin:0;padding:0;min-width:0}
+#selfPortraitRow{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+#selfPortraitBox{width:88px;height:88px;flex:none;border-radius:9px;background:#0e1822;border:1px solid var(--edge);display:grid;place-items:center;overflow:hidden}
+#selfPortraitBox img{width:100%;height:100%;object-fit:contain}
+#selfPortraitEmpty{font-size:12px;color:var(--muted);text-align:center}
+#selfPortraitRow label,#selfBioLabel{display:block;font-size:14px;font-weight:600}
+#selfPortraitActions{min-width:0}#selfPortraitFile{max-width:100%;font:inherit;font-size:12px}
+#selfPortraitFile::file-selector-button{font:inherit;border:1px solid var(--edge);border-radius:5px;background:#24313e;color:var(--ink);padding:4px 6px;cursor:pointer}
+#selfPortraitRemove{font-size:12px;margin-top:5px;padding:2px 7px}
+#selfBio{display:block;width:100%;margin:5px 0 12px;resize:vertical;min-height:5.5rem;border-radius:6px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;padding:8px 10px}
+#selfActivity{margin:12px 0 0;border-top:1px solid var(--edge);padding-top:9px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:890px){.face-workbench{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1150px){#faceValues{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:650px){#faceView{padding:14px 12px}#faceStage{height:48svh;min-height:240px}#faceValues{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#motorIntentView{margin:12px 0 18px;padding:12px 18px;background:#101c27;border:1px solid #344454;border-radius:8px}
+#motorIntentView figcaption{font-weight:650}#motorReadout{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+#motorReadout svg{width:190px;height:142px}#motorReadout svg text{font:600 14px system-ui}
+#motorNumbers{font-variant-numeric:tabular-nums;white-space:pre-wrap;line-height:1.75}#motorReadout[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#faceView *{animation:none!important;transition:none!important}}
+</style><header><strong>Cardinal Server Manager</strong><span id="resident">Connecting to JET…</span></header>
+<nav aria-label="Desktop views"><button data-tab="server" aria-current="page">Server</button><button data-tab="multiplayer">Multiplayer</button><button data-tab="discord">Discord</button><button data-tab="brain">Brain</button><button data-tab="face">Face</button><button data-tab="imagination">Imagination</button><button data-tab="resident">Resident controls</button><button data-tab="chat">Open WebUI</button></nav>
+<main id="server"><h1>Server controls</h1><div class="grid"><div class="card"><span>Minecraft</span><strong id="world">Checking…</strong><small id="gameBody"></small></div><div class="card"><span>Discord</span><strong id="serverDiscord">Checking…</strong></div><div class="card"><span>Cardinal-M inference</span><strong id="model">Checking…</strong><small id="chatTime"></small></div><div class="card"><span>Resident controller</span><strong id="brainStatus">Checking…</strong><small id="brainTime"></small></div></div>
+<article><h2>Services</h2><div class="actions"><button data-action="StartTogether" class="primary">Start Minecraft + Discord</button><button data-action="StartAll">Start Minecraft</button><button data-action="StartCardinal">Start Cardinal</button><button data-action="StopWorld">Stop world</button><button data-action="StopAll">Stop all</button><button data-action="ReloadController">Reload controller</button><button data-action="ReloadInference">Reload inference</button></div><p id="feedback" class="feedback" role="status"></p>
+<button id="copy">Copy Minecraft address</button> <span class="quiet">127.0.0.1:25565</span></article>
+<article><details><summary>Jev fast routing</summary>
+<p>TypeSafe receives the current utterance for ambiguous action requests in the mansion and nearby public conversations. Multiplayer whispers and conversation history stay local.</p>
+<form id="jevForm"><div class="actions"><label>TypeSafe API key <input id="jevKey" type="password" autocomplete="off" maxlength="512" required></label><button class="primary" type="submit">Connect for this session</button><button id="jevTest" type="button">Test routing</button><button id="jevOff" type="button">Use local routing</button></div></form>
+<p>Hosted Jev uses prepaid TypeSafe credits. Connecting sends one sample question. For automatic activation on startup, set the Windows user environment variable <code>TYPESAFE_API_KEY</code>.</p>
+<p class="feedback" role="status" id="jevResult"></p></details></article>
+<article><h2>Player body</h2><dl id="body"></dl><div class="actions" id="poses" style="margin-top:12px"><button data-pose="sit">Sit</button><button data-pose="lie">Lie down</button><button data-pose="crawl">Crawl</button><button data-pose="stand">Stand up</button></div><p id="poseResult" class="feedback" role="status"></p></article><article><h2>Neural stimulation</h2><form id="pulse"><div class="actions"><label>Node index <input id="index" type="number" min="0" step="1" required></label><label>Strength <input id="strength" type="number" min="-1" max="1" step="0.01" value="0.1" required></label><button>Apply pulse</button></div><p id="pulseResult" class="feedback" role="status"></p></form></article>
+<article><h2>Recent conversation</h2><div class="deskdialog" id="conversation">Waiting for the resident.</div></article></main>
+<main class="multiplayer" id="multiplayerView" hidden><h1>Multiplayer</h1>
+<article><div class="chat-heading"><h2 id="gameChatTitle">Live game chat</h2><select id="gameChatFilter" aria-label="Filter game chat by channel"><option value="">All channels</option><option value="public">Roleplay / public</option><option value="looc">Local OOC</option><option value="ooc">Global OOC</option><option value="whisper">Direct messages</option><option value="server">Server</option></select></div>
+<p id="gameChatEmpty" class="quiet">Waiting for game chat.</p><ul id="gameChat" role="log" aria-labelledby="gameChatTitle" aria-live="polite" tabindex="0"></ul></article>
+<article><h2>Java server connection</h2>
+<p id="remoteNetwork" role="status">Checking this PC’s multiplayer connection policy…</p>
+<p id="talonSetup" class="quiet" hidden></p>
+<p class="quiet">Use the <a href="#server">Server tab</a> to play in the private mansion through its local bridge. You can also check a local server at <code>127.0.0.1:25565</code>.</p>
+<form id="remoteForm"><div class="fields"><label>Server address<input id="remoteAddress" autocomplete="off" required></label><label>Resident’s Java profile<input id="remoteAccount" pattern="[A-Za-z0-9_]{1,16}" required></label><label><span id="remoteCompanionLabel">Private companion (optional)</span><input id="remoteCompanion" pattern="[A-Za-z0-9_]{1,16}"></label></div>
+<div class="fields"><label>Conversation<select id="remoteChatMode"><option value="social">Public chat and spontaneous speech</option><option value="replies">Reply to players</option><option value="companion">Private with my companion</option></select></label><label>Server chat format<select id="remoteDialect"><option value="">Standard Java chat</option><option value="fables">Fables-style local roleplay</option><option value="lotc">Lord of the Craft-style local roleplay</option></select></label></div>
+<div class="actions"><button type="button" id="useTalon" disabled>Use Talon World</button><button type="submit" data-remote="save" class="primary" disabled>Save settings</button><button type="button" data-remote="probe" disabled>Check server</button><button type="button" data-remote="connect" aria-describedby="remoteNetwork" disabled>Connect</button><button type="button" data-remote="authenticate" aria-describedby="remoteNetwork" disabled>Sign in with Microsoft</button><button type="button" data-remote="disconnect" disabled>Disconnect</button></div></form>
+<p id="remoteStatus" class="feedback" role="status"></p><p id="remoteJourney" hidden></p>
+<div id="travelAtlas" hidden><h3>City travel</h3>
+<label>Destination<select id="travelCity"></select></label><div class="actions"><button id="visitCity" type="button">Visit city</button><label><input id="travelTour" type="checkbox"> Tour cities automatically</label></div>
+<details><summary>Add a map destination</summary><form id="cityForm"><div class="fields"><label>City name<input id="cityName" required maxlength="60"></label><label>Map X<input id="cityX" type="number" step="1" required></label><label>Map Z<input id="cityZ" type="number" step="1" required></label></div><button>Add city</button></form></details></div>
+<button id="remoteReturn" type="button" hidden>Return to saved checkpoint</button><p id="travelResult" class="quiet" role="status"></p><p id="remoteAccountState" class="quiet"></p>
+</article>
+<article><h2>Roleplay servers</h2>
+<div class="fields"><label>Server guide<select id="rpProfile"><option value="lotc">Lord of the Craft</option><option value="fables">Fables &amp; Fantasy RP</option></select></label></div>
+<p id="rpSyntax"></p><pre id="rpExample" style="white-space:pre-wrap"></pre><p id="rpStyle" class="quiet"></p>
+<div class="actions"><button id="rpPractice" class="primary">Practice in the mansion</button><button id="rpOff">End practice</button><button id="rpVisit" aria-describedby="remoteNetwork" disabled>Refresh help from server</button><button id="rpCharacter" aria-describedby="remoteNetwork" disabled>Check live persona</button></div>
+<div id="rpLive"><p><label><input type="checkbox" id="rpApproved">Staff approval on file for this Java profile</label></p><button id="rpConnect" aria-describedby="remoteNetwork" disabled>Play on Lord of the Craft</button></div>
+<p id="rpStatus" class="feedback" role="status"></p><p id="rpAccess" class="quiet"></p>
+<p><a id="rpGuide" target="_blank" rel="noopener noreferrer">Chat guide</a> · <a id="rpRules" target="_blank" rel="noopener noreferrer">Server rules</a> · <a id="rpArchive" target="_blank" rel="noopener noreferrer">Command archive</a></p>
+<details id="rpDetails"><summary>Saved commands and help topics</summary><div id="rpTopics"></div></details></article>
+<article><h2>Talking in game</h2><p id="remoteChatHelp"></p><p>For a private conversation, send <code id="remoteTell"></code>.</p><p id="remoteLastSpeech" aria-live="polite"></p></article></main>
+<main id="discordView" hidden>
+<h1>Discord</h1>
+<article><div class="chat-heading"><h2>Bot connection</h2><button type="button" id="discordRefresh">Connect / refresh servers</button></div>
+<dl><div><dt>Bot account</dt><dd id="discordIdentity">Checking…</dd></div>
+<div><dt>Bot credentials</dt><dd id="discordVerified">Checking…</dd></div>
+<div><dt>Discord presence</dt><dd id="discordPresence">Checking…</dd></div>
+<div><dt>Automatic chat</dt><dd id="discordRunning">Checking…</dd></div>
+<div><dt>Current channel</dt><dd id="discordDestination">—</dd></div></dl>
+<p class="quiet" id="discordPresenceDetail" hidden></p>
+<p class="quiet" id="discordActivity" hidden></p>
+<p class="quiet" id="discordDecision" hidden></p>
+<details id="discordSetup"><summary>Connect a Discord bot</summary>
+<p>Create an application in the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord Developer Portal</a>. Enable the bot’s Message Content Intent so it can read channel conversations. Give it permission to view channels, read message history and send messages in the channels you choose.</p>
+<p>Copy the application’s token from the Bot page. Cardinal Manager encrypts the saved token for your Windows user.</p>
+<form id="discordCredentialForm" autocomplete="off"><label>Discord bot token
+<input type="password" id="discordCredential" autocomplete="off" spellcheck="false" required></label>
+<button type="submit" id="discordCredentialSave">Save bot token</button></form>
+<p role="status" aria-live="polite" class="feedback" id="discordCredentialFeedback"></p>
+<p>Alternatively, set <code>DISCORD_BOT_TOKEN</code> for the manager process or use <code>%LOCALAPPDATA%\Cardinal\Discord\bot-token.txt</code>. Keep your personal password private.</p>
+<p>Click <strong>Connect / refresh servers</strong> to verify the bot account. Open its invite, pick a server you manage, authorize it, then refresh the server list.</p>
+<p id="discordInviteWrapper" hidden>Bot ID <code id="discordBotId"></code> · <a id="discordInvite" target="_blank" rel="noopener noreferrer">Add this bot to a server</a></p>
+</details></article>
+<article><div class="chat-heading"><h2>Discord app commands</h2><button type="button" id="discordRegisterCommand">Register commands</button></div>
+<p>Type your question in <code>/cardinal message</code>. To ask about someone’s post, right-click it and choose <strong>Apps → Ask Cardinal</strong>, or paste an excerpt into the command’s <strong>context</strong> field. Both work with a personal install. A server-installed bot can also read recent messages in channels where you both have history access. Use <strong>search</strong> to look further back.</p>
+<p>By default, everyone in the current chat can see the reply. Choose <code>share:False</code> to make it visible only to you. Servers can restrict replies from personal apps with the <strong>Use External Apps</strong> permission.</p>
+<dl><div><dt>Command registration</dt><dd id="discordCommandRegistered">Not checked</dd></div>
+<div><dt>Personal install</dt><dd id="discordCommandUser">Not checked</dd></div>
+<div><dt>Interaction delivery</dt><dd id="discordCommandGateway">Not checked</dd></div>
+<div><dt>Channel message content</dt><dd id="discordMessageContent">Not checked</dd></div></dl>
+<button id="discordEnableContent" type="button" hidden>Enable message content</button>
+<p class="quiet" id="discordCommandDetail" hidden></p>
+<p class="quiet" id="discordCommandContext" hidden></p>
+<a id="discordPersonalInstall" target="_blank" rel="noopener noreferrer" hidden>Add Cardinal to my apps</a></article>
+<article><h2>Where Cardinal can talk</h2>
+<div class="fields"><label>Mode <select id="discordMode"><option value="fixed">One channel</option><option value="server">Automatic channels in one server</option><option value="roam">Automatic servers and channels</option></select></label>
+<label>Server <select id="discordGuild" aria-describedby="discordModeHelp"></select></label>
+<label id="discordFixedLabel">Channel <select id="discordChannel"></select></label></div>
+<p class="quiet" id="discordModeHelp"></p>
+<fieldset id="discordAllowField"><legend>Allowed channels in this server</legend><div id="discordAllowed"></div></fieldset>
+<p class="quiet" id="discordCount"></p>
+<label>Start conversations when quiet <select id="discordOpener" aria-describedby="discordOpenerHelp"></select></label>
+<p class="quiet" id="discordOpenerHelp">After two quiet minutes, Cardinal can share a fresh thought here, even if nobody has replied. New messages restart the timer.</p>
+<p><label><input type="checkbox" id="discordShareGraph">Attach Cardinal’s face, active regions and reply measurements</label></p>
+<div class="actions"><button type="button" class="primary" id="discordStart">Start chatting</button><button type="button" id="discordStop">Stop</button><button type="button" id="discordSave">Save settings</button></div>
+<p class="quiet">Start chatting also reconnects Cardinal when the Manager opens. Stop turns this off.</p>
+<p role="status" aria-live="polite" class="feedback" id="discordFeedback"></p>
+<fieldset><legend>Send one test message</legend>
+<form id="discordTestForm"><div class="fields">
+<label><span id="discordTestLabel">Test channel</span><select id="discordTestChannel" required></select></label>
+<label>Message (optional)<input type="text" id="discordTestText" maxlength="2000" placeholder="Let Cardinal write it"></label>
+<button type="submit" id="discordTestSend" disabled>Send one message</button></div>
+<label>Reply visualization for this test <select id="discordTestGraph"><option value="">Use saved setting</option><option value="yes">Include</option><option value="no">Omit</option></select></label>
+<p class="feedback" role="status" aria-live="polite" id="discordTestFeedback"></p>
+<a id="discordTestLink" target="_blank" rel="noopener noreferrer" hidden>Open sent message in Discord</a>
+</form></fieldset>
+</article>
+<article><h2>Draft a reply for your account</h2>
+<form id="discordDraftForm">
+<label>Incoming message <textarea id="discordIncoming" rows="2" maxlength="2000" required></textarea></label>
+<label>Direction or context (optional) <textarea id="discordDirection" rows="2" maxlength="2000"></textarea></label>
+<button type="submit" id="discordGenerate" disabled>Generate draft</button>
+<label>Your draft <textarea id="discordReply" rows="3" maxlength="2000" aria-describedby="discordDraftHelp"></textarea></label>
+<p class="quiet" id="discordDraftHelp">Edit the draft, copy it and send it yourself in Discord.</p>
+<button type="button" id="discordCopy" disabled>Copy draft</button>
+<p role="status" aria-live="polite" class="feedback" id="discordDraftFeedback"></p>
+</form></article></main>
+<main id="faceView" hidden>
+<div id="faceHeader"><h1>Face</h1><span id="faceStatus" role="status">Waiting for a brain sample</span></div>
+<div class="face-workbench">
+<figure id="facePlate"><div id="faceStage">
+<canvas id="faceCanvas" hidden tabindex="0" role="img" aria-label="Wireframe facial expression driven by Cardinal’s measured emotional signals" aria-describedby="faceStatus faceHelp">Emotional signals appear below the face.</canvas>
+<p id="facePlaceholder">Waiting for a brain sample</p></div>
+<figcaption><span id="faceHelp">Drag or use arrow keys to turn. Press Home to center.</span><span id="faceStep">—</span></figcaption></figure>
+<section id="selfIdentity" aria-labelledby="selfTitle"><h2 id="selfTitle">Self-image and biography</h2>
+<p class="quiet">Cardinal recalls this profile while his brain is running.</p>
+<form id="selfForm"><fieldset id="selfFields" disabled>
+<div id="selfPortraitRow"><div id="selfPortraitBox"><img id="selfPortrait" alt="Cardinal’s reference portrait" hidden><span id="selfPortraitEmpty">No portrait</span></div>
+<div id="selfPortraitActions"><label for="selfPortraitFile">Reference portrait</label>
+<input type="file" id="selfPortraitFile" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-label="Choose a PNG or JPEG reference portrait">
+<button id="selfPortraitRemove" type="button" hidden>Remove portrait</button></div></div>
+<label id="selfBioLabel" for="selfBio">How I see myself</label><textarea id="selfBio" rows="4"></textarea>
+<div class="actions"><button id="selfApply" class="primary" type="submit" disabled>Apply</button>
+<button id="selfReload" type="button" hidden>Load saved profile</button></div></fieldset>
+<p id="selfStatus" class="feedback" role="status" aria-live="polite">Loading self-image…</p>
+</form><p id="selfActivity" hidden></p></section></div>
+<section id="faceSignals" aria-labelledby="faceSignalsTitle" hidden><h2 id="faceSignalsTitle">Emotional signals</h2><dl id="faceValues"></dl></section>
+</main>
+<main id="brainActivityView" hidden aria-labelledby="regionalHeading">
+<div class="chat-heading"><h1 id="regionalHeading">Regional brain activity</h1>
+<div class="actions"><label for="brainSource">View <select id="brainSource"><option value="live">Live brain</option><option value="reply">Saved Discord reply</option></select></label>
+<button type="button" id="anatomyReset" hidden>Reset views</button></div></div>
+<p id="liveRegionalStatus" class="quiet">Waiting for a brain sample…</p>
+<section id="replyArchive" hidden aria-label="Saved Discord reply measurements"><p id="replyArchiveStatus" class="quiet" role="status"></p>
+<p id="discordGraphEmpty" class="quiet">Waiting for a confirmed message generated by Cardinal.</p>
+<div id="discordGraphBody" hidden>
+<div class="fields"><label>Confirmed message <select id="discordGraphSelector"></select></label>
+<a id="discordGraphJump" target="_blank" rel="noopener noreferrer" hidden>Open in Discord</a></div>
+<p id="discordGraphDate" class="quiet"></p>
+</div></section>
+<figure id="motorIntentView"><figcaption>Movement intent</figcaption>
+<p class="quiet" id="motorSample">Waiting for movement output.</p>
+<div id="motorReadout" hidden><svg viewBox="0 0 226 168" aria-label="Motor output along body-relative X, Y and Z axes" role="img">
+<path d="M28 44L110 76M110 142L110 76M180 37L110 76" fill="none" stroke="#526577" stroke-dasharray="3 4"/>
+<g fill="none" stroke-width="2"><path d="M110 76l82 32" stroke="#ffab91"/><path d="M110 76v-60" stroke="#8bdeb6"/><path d="M110 76l-70 39" stroke="#95c4fc"/></g>
+<text x="196" y="116" fill="#ffab91">X</text><text x="119" y="19" fill="#8bdeb6">Y</text><text x="24" y="126" fill="#95c4fc">Z</text>
+<line id="motorArrow" x1="110" y1="76" x2="110" y2="76" stroke="#f2fafc" stroke-width="3"/>
+<circle id="motorTip" cx="110" cy="76" r="4" fill="#fff" stroke="#162737"/></svg><output id="motorNumbers"></output></div><p class="quiet" id="motorTravel" hidden></p></figure>
+<section id="brainAnatomy" hidden aria-label="Regional activity in 3D">
+<p id="anatomyStatus" role="status" class="quiet"></p><button type="button" id="anatomyRetry" hidden>Retry anatomy</button><div class="anatomy-grid" id="anatomyGrid"></div>
+<p id="anatomyHelp">Up to six active regions per tissue, ranked by mean activation. Low <span aria-hidden="true" class="anatomy-key"></span> high. Drag or use arrow keys to rotate. Select a region to locate it.</p>
+</section>
+<details id="liveRegions" hidden><summary>Regional activation measurements</summary>
+<table><thead><tr><th scope="col">Population</th><th scope="col">Region</th><th scope="col">Fired / units</th><th scope="col">Mean activation</th></tr></thead><tbody></tbody></table></details>
+<div id="replyExtras" hidden><div id="discordGraphScroll"></div>
+<p id="discordEffect"></p>
+<details id="discordRegions" hidden><summary>Regional activation measurements</summary>
+<table><thead><tr><th scope="col">Population</th><th scope="col">Region</th><th scope="col">Fired / units</th><th scope="col">Mean activation</th></tr></thead><tbody></tbody></table></details>
+<figure id="discordMotion" hidden><figcaption>Observed movement · blocks per tick</figcaption><div id="discordMotionAxes"></div></figure>
+<dl id="discordGraphFacts"></dl>
+<details><summary>Read the measurements</summary><pre id="discordGraphText"></pre></details>
+<div class="actions"><button type="button" id="discordGraphCopy">Copy measurements</button></div>
+<p role="status" class="feedback" id="discordGraphFeedback"></p>
+</div>
+</main>
+<iframe hidden title="Cardinal brain and imagination" id="neural"></iframe><iframe hidden title="Resident controls" id="worldView"></iframe><iframe hidden title="Open WebUI" id="webui"></iframe><main id="offline" hidden><h1>Resident controller offline</h1><button id="return">Go to server controls</button></main>
+<script>
+"use strict";const $=id=>document.getElementById(id), token="__DESKTOP_TOKEN__";let poseRequest=null;let current="server",state={},wasLive=false,brainTab="",lastMessage="";
+const dataPost=async(path,body)=>{const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Cardinal-Desktop":token},body:JSON.stringify(body)});const json=await res.json();if(!res.ok)throw Error(json.error||"Control failed");return json};
+function page(tab){if(tab==="brain" && current!==tab)$("brainSource").value="live";current=tab;location.hash=tab;document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ const neural=tab==="brain"||tab==="imagination", down=(neural||tab==="resident")&&!state.controller;
+ $("multiplayerView").hidden=tab!=="multiplayer";if(tab==="multiplayer"){refreshRemote();refreshPractice(true)}
+ $("discordView").hidden=tab!=="discord";if(tab==="discord")discordStatus();
+ $("brainActivityView").hidden=tab!=="brain";syncRegionalView();
+ $("faceView").hidden=tab!=="face";syncFaceVisibility();
+ $("server").hidden=tab!=="server";$("offline").hidden=!down||tab==="brain";
+ $("neural").hidden=!neural||down;$("worldView").hidden=tab!=="resident"||down;$("webui").hidden=tab!=="chat";
+ if(neural&&!down&&brainTab!==tab){brainTab=tab;$("neural").src="http://127.0.0.1:8084/brain?desktop=1&revision="+encodeURIComponent(state.brain_view_revision||"")+"#"+(tab==="imagination"?"imagination":"anatomy")}
+ if(tab==="resident"&&!down&&!$("worldView").getAttribute("src"))$("worldView").src="http://127.0.0.1:8084/";
+ if(tab==="chat"&&!$("webui").getAttribute("src"))$("webui").src="http://127.0.0.1:8080/";
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>page(b.dataset.tab));$("return").onclick=()=>page("server");
+function fromHash(){const tab=location.hash.slice(1);return ["server","multiplayer","discord","brain","face","imagination","resident","chat"].includes(tab)?tab:"server"}window.onhashchange=()=>{if(fromHash()!==current)page(fromHash())};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText("127.0.0.1:25565");$("feedback").textContent="Minecraft address copied."}catch{$("feedback").textContent="Minecraft address is 127.0.0.1:25565."}};
+async function jevAction(action){
+ const field=$("jevKey"), result=$("jevResult"), buttons=$("jevForm").querySelectorAll("button");
+ const packet=action==="connect"?{action,key:field.value.trim()}:{action};
+ field.value="";buttons.forEach(b=>b.disabled=true);
+ try{
+   result.textContent=action==="disconnect"?"Switching to local routing…":"Testing a sample question…";
+   const reply=await dataPost("/jev",packet);
+   if(action==="disconnect")result.textContent="Local routing is active for this session.";
+   else if(reply.verified)result.textContent="TypeSafe answered the sample correctly in "+reply.last_ms+" ms.";
+   else result.textContent="Jev test result · "+(reply.state||"unavailable")+".";
+   await pollOnce();
+ }catch(error){result.textContent=error.message}finally{buttons.forEach(b=>b.disabled=false)}
+}
+$("jevForm").onsubmit=e=>{e.preventDefault();jevAction("connect")};
+$("jevTest").onclick=()=>jevAction("test");
+$("jevOff").onclick=()=>jevAction("disconnect");
+document.querySelectorAll("[data-action]").forEach(b=>b.onclick=async()=>{try{await dataPost("/action",{action:b.dataset.action});$("feedback").textContent="Working…";await pollOnce()}catch(e){$("feedback").textContent=e.message}});
+$("pulse").onsubmit=async e=>{
+  e.preventDefault();
+  if(!state.controller)return;
+  try{
+    const pulse={id:crypto.randomUUID(),session:state.session??null,offline:!state.connected,
+      index:Number($("index").value),strength:Number($("strength").value)};
+    const result=await dataPost("/stimulate",pulse);
+    $("pulseResult").textContent="Pulse recorded at brain step "+result.step+(result.tick==null?".":" · game tick "+result.tick+".");
+  }catch(error){$("pulseResult").textContent=error.message}
+};
+document.querySelectorAll("[data-pose]").forEach(b=>b.onclick=async()=>{try{const result=await dataPost("/posture",{posture:b.dataset.pose});poseRequest=result.request;$("poseResult").textContent="Waiting for the game to confirm the movement."}catch(e){$("poseResult").textContent=e.message}});
+async function pollOnce(){const previous=state;state=await(await fetch("/status",{cache:"no-store"})).json();
+ if(state.instance&&state.instance!=="__MANAGER_INSTANCE__"){location.reload();return}
+ if(!("controller" in state))return;
+ $("serverDiscord").textContent=({online:"Online",offline:"Offline",connecting:"Connecting…",reconnecting:"Reconnecting…",error:"Connection error"})[state.discord_presence] || "Checking…";
+ $("gameBody").textContent=state.connected ? "Cardinal’s body connected" : "Cardinal’s body offline";
+ showWorldMotion();
+ $("pulse").querySelector("button").disabled=!state.controller;
+ if(previous.brain_view_revision&&previous.brain_view_revision!==state.brain_view_revision){brainTab="";page(current)}
+ $("world").textContent=state.world||"Offline";$("model").textContent=state.model?"Ready":"Offline";$("brainStatus").textContent=state.connected?"In world":state.controller?"Ready":"Offline";$("resident").textContent=state.connected?"● Live on JET":"JET desktop";
+ const waiting=state.queue?.waiting?.interactive||0, speech=[];
+ if(waiting)speech.push(waiting+" waiting for a reply");
+ if(Number.isFinite(state.last_game_first_words_s))speech.push("First words in "+state.last_game_first_words_s.toFixed(1)+" s last turn");
+ const jev=state.jev;
+ if(jev?.state){
+   const task={speech_act:"speech intent",audience:"group turn",connection_test:"connection test"}[jev.task]||"routing";
+   const label=jev.enabled ? "Jev "+task+" · "+jev.state+(Number.isFinite(jev.last_ms)?" · "+jev.last_ms+" ms":"") : "Local routing · Jev key not set";
+   speech.push(label);
+ }
+ $("chatTime").textContent=speech.join(" · ");
+ $("brainTime").textContent=state.connected&&state.brain_device&&Number.isFinite(state.brain_ms)?state.brain_device.toUpperCase()+" recurrence · "+state.brain_ms.toFixed(1)+" ms last update":"";
+ if(state.action.message!==lastMessage){lastMessage=state.action.message;$("feedback").textContent=lastMessage}document.querySelectorAll("[data-action]").forEach(b=>b.disabled=state.action.busy);
+ document.querySelectorAll("[data-pose]").forEach(b=>b.disabled=!state.life?.postures_available);
+ if(poseRequest&&state.motor?.request===poseRequest&&state.motor.state!=="busy"){$("poseResult").textContent="Game reported "+state.motor.state+" · "+state.posture;poseRequest=null}
+ const rows=[["Season",state.life?.season],["Temperature",state.life?.temperature_c==null?null:state.life.temperature_c.toFixed(1)+" °C"],["Place",state.place],["Posture",state.posture],["Health",state.health],["Food",state.food],["Footfalls",state.footfalls],["Fly neurons",state.fly?.toLocaleString("en-US")],["Human regional states",state.human?.toLocaleString("en-US")]];
+ $("body").replaceChildren(...rows.filter(r=>r[1]!=null).map(([a,b])=>{const x=document.createElement("div"),y=document.createElement("dt"),z=document.createElement("dd");y.textContent=a;z.textContent=b;x.append(y,z);return x}));$("index").max=(state.fly||139255)+(state.human||1574)-1;
+ $("conversation").textContent=(state.dialogue||[]).map(([who,words])=>who+"    "+words).join("\n")||"No recent conversation.";
+ if(wasLive!==state.controller){wasLive=state.controller;brainTab="";if(!wasLive)$("worldView").removeAttribute("src");page(current)}
+}
+let remoteLoaded = false, remoteWorking = false, remoteIssue = "";
+let remotePhase="";
+const talonAddress="talonworld.xyz:25888";
+let localPolicyConfirmed=false, talonAvailable=false, remoteBusy=false;
+function isTalonSelected(){return $("remoteAddress").value.trim().toLowerCase()===talonAddress}
+function isLocalServer(address) {
+ const match=/^(localhost\.?|127(?:\.(?:0|[1-9][0-9]{0,2})){3}|\[[0-9a-f:]+\])(?::([0-9]{1,5}))?$/i.exec(address.trim());
+ if(!match || (match[2] && (+match[2]<1 || +match[2]>65535)))return false;
+ const host=match[1].toLowerCase();
+ if(host.startsWith("localhost"))return true;
+ if(host.startsWith("[")){
+   try{return new URL("http://"+host).hostname==="[::1]"}catch{return false}
+ }
+ return host.split(".").every(octet=>Number(octet)<=255);
+}
+function updateRemoteButtons(){
+ const idle=remoteLoaded && !remoteWorking && !remoteBusy;
+ const localCheck=localPolicyConfirmed && isLocalServer($("remoteAddress").value);
+ const tunnel=talonAvailable && isTalonSelected();
+ $("useTalon").disabled=!idle || isTalonSelected();
+ document.querySelector("[data-remote=save]").disabled=!idle;
+ document.querySelector("[data-remote=disconnect]").disabled=remoteWorking || !remoteBusy;
+ document.querySelector("[data-remote=probe]").disabled=!idle || !(localCheck || tunnel);
+ document.querySelector("[data-remote=probe]").textContent=isTalonSelected()?"Test Talon VPN":"Check server";
+ for(const action of ["connect","authenticate"])document.querySelector("[data-remote="+action+"]").disabled=!idle || !tunnel;
+}
+$("remoteAddress").addEventListener("input",updateRemoteButtons);
+$("useTalon").onclick=()=>{
+ $("remoteAddress").value=talonAddress;
+ $("remoteDialect").value="";
+ $("remoteDialect").onchange();
+ updateRemoteButtons();
+};
+const chatHelp = {
+ social:"Anyone can address the resident by name or Java profile. The resident can also greet someone nearby or think aloud in server chat.",
+ replies:"Anyone can start a conversation. Public mentions get public replies and whispers stay private.",
+ companion:"Only the selected companion can start or receive a private conversation."
+};
+$("remoteChatMode").onchange = $("remoteDialect").onchange = () => {
+ const dialect=$("remoteDialect").value;
+ $("remoteChatHelp").textContent = dialect==="lotc" ? "Use #rp for quoted speech. Address Cardinal in #looc or #ooc for player coordination. Direct messages get private replies." : dialect ? "Select $ic, then send your line. Address the resident by name. A reply to a local whisper keeps that volume." : chatHelp[$("remoteChatMode").value];
+ $("remoteTell").parentElement.hidden=dialect==="fables";
+ $("remoteCompanion").required = $("remoteChatMode").value === "companion";
+ $("remoteCompanionLabel").textContent = $("remoteCompanion").required ? "Private companion" : "Private companion (optional)";
+};
+const remoteLabels = {
+ disconnected:"Disconnected.", starting:"Opening connection…", connecting:"Joining the server…", checking:"Checking the server…",
+ authenticating:"Checking Microsoft sign-in…", sign_in:"Waiting for Microsoft sign-in.", signed_in:"Signed in",
+ connected:"Connected", reachable:"Server reachable", saved:"Settings saved.", disconnecting:"Disconnecting…",
+ reading_help:"Reading server help…",help_read:"Server help saved.",checking_character:"Checking the selected persona…",character_checked:"Persona checked.",reconnecting:"Reconnecting…"
+};
+let gameChatRows=[], gameChatKey="", gameChatRealm=false;
+const chatClock=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"});
+function drawGameChat(){
+ const filter=$("gameChatFilter").value, list=$("gameChat");
+ const rows=gameChatRows.filter(r=>!filter || r.channel===filter);
+ const key=[filter,gameChatRealm,rows[0]?.id,rows.at(-1)?.id].join("/");
+ if(key===gameChatKey)return;
+ gameChatKey=key;
+ const follow=list.scrollHeight-list.clientHeight-list.scrollTop<20;
+ const keep=new Set(rows.map(r=>String(r.id)));
+ for(const el of Array.from(list.children))if(!keep.has(el.dataset.event))el.remove();
+ const last=Number(list.lastElementChild?.dataset.event || 0);
+ const names={public:gameChatRealm?"RP":"Public",looc:"Local OOC",ooc:"Global OOC",whisper:"DM",server:"Server"};
+ for(const row of rows){
+   if(row.id<=last)continue;
+   const item=document.createElement("li"), meta=document.createElement("small"), by=document.createElement("strong");
+   item.dataset.event=String(row.id);item.dataset.room=row.channel;
+   meta.textContent=chatClock.format(new Date(row.time))+" · "+names[row.channel];
+   by.textContent=[row.author,row.to].filter(Boolean).join(" → ");
+   item.append(meta);if(by.textContent)item.append(by);item.append(document.createTextNode(row.body));list.append(item);
+ }
+ $("gameChatEmpty").hidden=!!rows.length;
+ $("gameChatEmpty").textContent=filter?"No messages in this channel yet.":"Waiting for game chat.";
+ if(follow)list.scrollTop=list.scrollHeight;
+}
+$("gameChatFilter").onchange=()=>{$("gameChat").replaceChildren();gameChatKey="";drawGameChat()};
+function showRemote(result) {
+ gameChatRows=result.chat_log || [];gameChatRealm=Boolean(result.settings.roleplay_profile);drawGameChat();
+ activeGuide=result.settings.roleplay_profile || "";
+ if(remotePhase!==result.phase && (result.phase==="help_read" || result.phase==="error"))rpEvidenceKey="";
+ remotePhase=result.phase;
+ localPolicyConfirmed=["local_only","proton_talon"].includes(result.network_policy);
+ talonAvailable=result.network_policy==="proton_talon" && result.talon_tunnel?.client===true && result.talon_tunnel?.profile===true;
+ remoteBusy=Boolean(result.busy);
+ $("remoteNetwork").textContent=talonAvailable
+   ? "Cardinal uses a dedicated Proton tunnel for Talon World. Test Talon VPN checks the game server through that tunnel."
+   : localPolicyConfirmed ? "Local server checks are available. Talon World requires Cardinal’s dedicated tunnel."
+   : "Waiting for the multiplayer service.";
+ const needs=[];
+ if(result.talon_tunnel){
+   if(!result.talon_tunnel.profile)needs.push("Save your Proton WireGuard export to %LOCALAPPDATA%\\Cardinal\\Network\\proton.conf.");
+   if(!result.talon_tunnel.client)needs.push("Install the dedicated Cardinal tunnel client.");
+ }
+ $("talonSetup").textContent=needs.join(" ");$("talonSetup").hidden=!needs.length;
+ if (!remoteLoaded) {
+   $("remoteAddress").value = result.settings.address;
+   $("remoteAccount").value = result.settings.account;
+   $("remoteCompanion").value = result.settings.companion;
+   $("remoteChatMode").value = result.settings.chat_mode || "social";
+   $("remoteDialect").value = result.settings.roleplay_profile || "";
+   $("rpApproved").checked = !!result.settings.approved_roleplay_account && result.settings.approved_roleplay_account === result.settings.account;
+   $("remoteChatMode").onchange();
+   remoteLoaded = true;
+ }
+ $("remoteTell").textContent = (activeGuide==="lotc"?"/msg":"/tell") + " " + (result.settings.account || "<profile>") + " hello";
+ for (const id of ["remoteAccount","remoteCompanion","remoteAddress","remoteChatMode"]) $(id).disabled=result.busy || remoteWorking;
+ const kind={self_talk:"thought aloud",opener:"started a conversation",reply:"replied"};
+ const audience={public:result.persona?"Local roleplay":"Public",looc:"Local OOC",ooc:"Global OOC",whisper:"Direct message"};
+ $("remoteLastSpeech").textContent = result.delivered && result.speech_kind ? "Last confirmed speech · " +
+   (kind[result.speech_kind] || "spoke") + (result.listener ? " · "+result.listener : "") +
+   (audience[result.channel] ? " · "+audience[result.channel] : "") : "";
+ $("remoteAccountState").textContent = result.linked_profile ? "Saved Java profile · " + result.linked_profile : "";
+ const trip=result.journey;
+ $("remoteJourney").hidden=!trip;
+ const atlas=trip?.destinations || [];
+ $("travelAtlas").hidden=true;
+ $("remoteReturn").hidden=true;
+ if(atlas.length){
+   const select=$("travelCity"), before=select.value, key=JSON.stringify(atlas.map(d=>[d.id,d.name,d.number,d.verified,d.visited,d.outcome]));
+   if(select.dataset.items!==key){
+     select.replaceChildren(...atlas.map(d=>{const opt=new Option(d.name+(d.verified?" · soulstone "+d.number:d.outcome?" · "+d.outcome:d.visited?" · visited":""),d.id);opt.dataset.saved=String(d.verified);return opt}));
+     select.dataset.items=key;select.value=atlas.some(d=>d.id===before)?before:trip.active_id
+   }
+   $("travelTour").checked=!!trip.tour;select.onchange();
+ }
+ if(trip) $("remoteJourney").textContent=[trip.destination+" · "+trip.realm,trip.state,
+   Number.isFinite(trip.remaining) && !trip.arrival && trip.remaining.toLocaleString()+" blocks horizontally",
+   Number.isFinite(trip.elevation_delta) && !trip.arrival && Math.abs(trip.elevation_delta)>2 && Math.abs(trip.elevation_delta)+" blocks "+(trip.elevation_delta>0?"below":"above")+" the entrance",
+   Number.isInteger(trip.road_index) && trip.road_index<trip.road_count && !trip.arrival && "Road waypoint "+(trip.road_index+1)+" of "+trip.road_count,
+   trip.detail,
+   trip.checkpoint?.label && ("Soulstone "+trip.checkpoint.number+" · "+trip.checkpoint.label),trip.checkpoint?.status].filter(Boolean).join(" · ");
+ $("remoteStatus").textContent = remoteIssue || result.message || [remoteLabels[result.phase] || result.phase,
+   result.resident && ("Resident "+result.resident), result.profile && ("Account "+result.profile), result.persona && ("Persona "+result.persona), result.version && ("Java " + result.version), result.steps && (result.steps+" brain updates"), result.distance != null && (result.distance+" blocks walked"), result.motor, result.eyesight].filter(Boolean).join(" · ");
+ updateRemoteButtons();
+}
+async function refreshRemote() {
+ try { showRemote(await dataPost("/multiplayer/status", {})); }
+ catch (error) { localPolicyConfirmed=false;talonAvailable=false;updateRemoteButtons();$("talonSetup").hidden=true;$("remoteNetwork").textContent="Multiplayer service unavailable.";$("remoteStatus").textContent = error.message; }
+}
+$("remoteReturn").onclick=async()=>{try{await dataPost("/multiplayer",{action:"return_checkpoint"});await refreshRemote()}catch(error){$("remoteStatus").textContent=error.message}};
+$("travelCity").onchange=()=>{$("visitCity").textContent=$("travelCity").selectedOptions[0]?.dataset.saved==="true"?"Use soulstone":"Visit city"};
+async function travelControl(options,success){
+ try{await dataPost("/multiplayer",options);$("travelResult").textContent=success;await refreshRemote()}catch(error){$("travelResult").textContent=error.message}
+}
+$("visitCity").onclick=()=>travelControl({action:$("travelCity").selectedOptions[0]?.dataset.saved==="true"?"return_checkpoint":"visit_city",id:$("travelCity").value},"Travel requested.");
+$("travelTour").onchange=()=>travelControl({action:"tour_cities",enabled:$("travelTour").checked},$("travelTour").checked?"Automatic city tour enabled.":"Cardinal will stay at the current destination.");
+$("cityForm").onsubmit=e=>{e.preventDefault();travelControl({action:"add_city",name:$("cityName").value,x:$("cityX").valueAsNumber,z:$("cityZ").valueAsNumber},"Map destination submitted.")};
+let rpProfiles={}, rpState={}, rpEvidenceKey="", rpRevision=0, rpIssue="", rpSelected=false,activeGuide="";
+function showPractice() {
+ const id=$("rpProfile").value, p=rpProfiles[id];
+ if(!p)return;
+ $("rpCharacter").hidden=id!=="lotc";$("rpLive").hidden=id!=="lotc";
+ $("rpSyntax").textContent=p.syntax; $("rpExample").textContent=p.example; $("rpStyle").textContent=p.style;
+ $("rpAccess").textContent=p.access; $("rpGuide").href=p.guide; $("rpRules").href=p.rules; $("rpArchive").href="/roleplay/help/"+id;
+ const label=k=>rpProfiles[k]?.name || "off";
+ $("rpStatus").textContent=rpIssue || (rpState.active===rpState.requested ?
+   "Mansion practice · "+label(rpState.active) : "Waiting for Paper to apply mansion practice · "+label(rpState.requested));
+ $("rpOff").disabled=rpState.requested==="off";
+}
+async function refreshPractice(readArchive=false) {
+ const revision=++rpRevision;
+ try{
+  const res=await fetch("/roleplay",{cache:"no-store"});if(!res.ok)throw Error("Unable to read mansion practice settings.");
+  const row=await res.json();if(revision!==rpRevision)return;
+  rpProfiles=row.profiles; rpState=row;
+  const preferred=rpProfiles[activeGuide]?activeGuide:row.requested;
+  if(!rpSelected && rpProfiles[preferred])$("rpProfile").value=preferred;
+  const id=$("rpProfile").value;showPractice();
+  if(!readArchive && id===rpEvidenceKey)return;
+  const evidence=await(await fetch("/roleplay/help/"+id,{cache:"no-store"})).json();if(revision!==rpRevision || id!==$("rpProfile").value)return;
+  const box=$("rpTopics");box.replaceChildren();
+  const add=(title,lines)=>{const d=document.createElement("details"),s=document.createElement("summary"),b=document.createElement("pre");
+   s.textContent=title;b.style.whiteSpace="pre-wrap";b.textContent=lines.join("\n");d.append(s,b);box.append(d)};
+  if(evidence.last_visit?.error)add("Latest visit · "+evidence.last_visit.account,[evidence.last_visit.error]);
+  if(evidence.last_visit?.accessNotice)add("Live spectator access · "+evidence.last_visit.account+" · Java "+evidence.last_visit.version,[evidence.last_visit.accessNotice]);
+  const advertised=evidence.last_visit?.advertisedSyntax || evidence.live?.advertisedSyntax;
+  if(advertised?.length)add("Forms advertised to the signed-in guest · "+advertised.length,advertised);
+  if(evidence.live)for(const item of evidence.live.responses)add(item.command+" · "+evidence.live.account,item.lines.length?item.lines:["No text returned."]);
+  if(evidence.published)for(const item of evidence.published.guides)add(item.name+" · published guide",[...item.syntax,item.url]);
+  if(!box.childNodes.length)box.textContent="No help capture is available yet.";
+  rpEvidenceKey=id;
+ }catch(error){if(revision===rpRevision)$("rpStatus").textContent=error.message}
+}
+$("rpProfile").onchange=()=>{rpSelected=true;rpIssue="";showPractice();refreshPractice(true)};
+async function changePractice(mode){
+ try{rpIssue="";rpState=await dataPost("/roleplay",{mode});showPractice();setTimeout(()=>refreshPractice(),1400)}
+ catch(e){rpIssue=e.message;showPractice()}
+}
+$("rpPractice").onclick=()=>changePractice($("rpProfile").value);$("rpOff").onclick=()=>changePractice("off");
+$("remoteAccount").addEventListener("input",()=>{ $("rpApproved").checked=false });
+async function runRemote(action) {
+ if (!["save","disconnect","probe","connect","authenticate"].includes(action) || document.querySelector("[data-remote="+action+"]").disabled)return;
+ if (remoteWorking || (!["disconnect","probe"].includes(action) && !$("remoteForm").reportValidity())) return;
+ remoteWorking = true;
+ updateRemoteButtons();
+ remoteIssue = "";
+ try {
+   showRemote(await dataPost("/multiplayer", {action, address:$("remoteAddress").value,
+     account:$("remoteAccount").value, companion:$("remoteCompanion").value, chat_mode:$("remoteChatMode").value, roleplay_profile:$("remoteDialect").value, approved_roleplay_account:$("rpApproved").checked ? $("remoteAccount").value : ""}));
+ } catch (error) { remoteIssue = error.message; }
+ finally { remoteWorking = false; await refreshRemote(); }
+}
+$("remoteForm").onsubmit = event => { event.preventDefault(); runRemote("save"); };
+document.querySelectorAll("[data-remote]:not([type=submit])").forEach(button => {
+ button.onclick = () => runRemote(button.dataset.remote);
+});
+let discordSnapshot = {}, discordDraft = null, discordSaved = "", discordBusy = false;
+let discordVersion = 0, discordPolling = false, discordViewKey = "", discordStatusIssue = "";
+let discordTestGuild = "", discordTestPending = null;
+function discordNotice(text, error = false) {
+ $("discordFeedback").textContent = text;
+ $("discordFeedback").dataset.error = String(error);
+}
+function discordSettings(value = {}) {
+ return {mode:value.mode || "fixed", guild_id:value.guild_id || "", channel_id:value.channel_id || "",share_signal_graph:value.share_signal_graph === true,
+   opener_channel_id:value.opener_channel_id || "",
+   allowed:Object.fromEntries(Object.entries(value.allowed || {}).map(([id, channels]) => [id, [...channels]]))};
+}
+function openerRoutes(d) {
+ if(d.mode === "fixed") return d.channel_id && d.guild_id ? [[d.guild_id,[d.channel_id]]] : [];
+ return Object.entries(d.allowed).filter(([guild]) => d.mode === "roam" || guild === d.guild_id);
+}
+function discordSelect(select, entries, selected, placeholder) {
+ select.replaceChildren(new Option(placeholder, ""), ...entries.map(entry => new Option(entry.name, entry.id)));
+ select.value = entries.some(entry => entry.id === selected) ? selected : "";
+}
+const discordPublicAxes = ["valence","arousal","affiliation","exploration","nociception","irritability","joy","happiness",
+ "sadness","fear","disgust","surprise","warmth","curiosity","cortical_salience"];
+const discordGraphNumber = new Intl.NumberFormat(undefined,{maximumSignificantDigits:4});
+let discordGraphKey = "";
+let anatomyRequest, anatomyViewer, anatomyRecord = "", anatomyRevision = 0, anatomyFailed = false;
+const regional = {active:false, source:"", epoch:0, timer:null, request:null, sample:null, archive:null};
+
+async function showAnatomy(id,regions) {
+ const panel = $("brainAnatomy");
+ if(!regions) {
+   ++anatomyRevision; anatomyRecord=""; panel.hidden=true; $("anatomyReset").hidden=true;
+   return;
+ }
+ if(anatomyRecord===id && !panel.hidden) return;
+ const rev=++anatomyRevision;
+ anatomyRecord=id; panel.hidden=false; $("anatomyReset").hidden=false;
+ if(anatomyFailed) return;
+ try {
+   if(!anatomyViewer) {
+     $("anatomyStatus").textContent="Loading 3D anatomy…";
+     $("anatomyReset").disabled=true; $("anatomyHelp").hidden=true;
+     if(!anatomyRequest) anatomyRequest=import("/brain/anatomy.js").then(mod=>mod.createReplyAnatomy($("anatomyGrid")));
+     anatomyViewer=await anatomyRequest;
+   }
+   if(rev!==anatomyRevision) return;
+   anatomyViewer.show(regions);
+   $("anatomyStatus").textContent=""; $("anatomyReset").disabled=false; $("anatomyHelp").hidden=false;
+ } catch {
+   anatomyRequest=null;
+   if(rev===anatomyRevision) {
+     anatomyFailed=true;
+     $("anatomyStatus").textContent="3D coordinates are unavailable. Regional measurements are listed below.";
+     $("anatomyGrid").replaceChildren(); $("anatomyRetry").hidden=false;
+   }
+ }
+}
+$("anatomyReset").onclick=()=>anatomyViewer?.reset();
+$("anatomyRetry").onclick=()=>{
+ anatomyFailed=false; anatomyRecord=""; $("anatomyRetry").hidden=true;
+ if(regional.source==="reply") {discordGraphKey="";discordRenderGraph(regional.archive || {});}
+ else if(regional.sample) showAnatomy("live/"+regional.sample.step+"/"+regional.sample.sampled_at,regional.sample.region_activity);
+};
+
+function showWorldMotion() {
+ const display=$("motorTravel"), m=state.measured_movement, axes=["x","y","z"];
+ const visible=$("brainSource").value==="live" && state.connected && m?.unit==="blocks/tick" &&
+   Number.isSafeInteger(m.to_tick) && axes.every(k=>Number.isFinite(m[k]));
+ display.hidden=!visible;
+ display.textContent=visible ? "Minecraft world velocity at tick "+m.to_tick.toLocaleString()+" · "+
+   axes.map(k=>k.toUpperCase()+" "+(m[k]>=0?"+":"")+m[k].toFixed(3)).join("   ")+" blocks/tick" : "";
+}
+function renderMotor(motor,step,source) {
+ showWorldMotion();
+ const axes=["x","y","z"];
+ const valid=Number.isSafeInteger(step) && step>0 && motor?.step===step && motor.frame==="body" &&
+   motor.unit==="normalized drive" && axes.every(a=>Number.isFinite(motor[a])) &&
+   Math.hypot(...axes.map(a=>motor[a]))<=1.00002;
+ $("motorReadout").hidden=!valid;
+ $("motorSample").textContent=valid ? source+" · Brain step "+step.toLocaleString()+" · Normalized body-relative drive" :
+   source==="Saved reply" ? "This reply has no recorded motor sample." : "Waiting for a measured motor sample.";
+ if(!valid) { $("motorNumbers").textContent="";return; }
+ const x=110+82*motor.x-70*motor.z, y=76+32*motor.x-66*motor.y+39*motor.z;
+ $("motorArrow").setAttribute("x2",x); $("motorArrow").setAttribute("y2",y);
+ $("motorTip").setAttribute("cx",x); $("motorTip").setAttribute("cy",y);
+ const labels=["X  +right","Y  +up","Z  +forward"];
+ $("motorNumbers").textContent=axes.map((a,i)=>labels[i]+"   "+(motor[a]>=0?"+":"")+motor[a].toFixed(3)).join("\n");
+}
+function renderLiveRegions(sample) {
+ const status=$("liveRegionalStatus");
+ const data=sample?.region_activity;
+ if(!sample?.available || !data || !Number.isSafeInteger(sample.step) || data.step!==sample.step ||
+    !Number.isFinite(sample.sampled_at) || !["fly","human","h01"].every(k=>Array.isArray(data[k]?.regions))) {
+   status.textContent="Waiting for a measured brain update."; regional.sample=null;
+   renderMotor(null,null,"Live");
+   $("liveRegions").hidden=true;showAnatomy("",null);return;
+ }
+ const previous=regional.sample; regional.sample=sample;
+ const age=Math.max(0,Date.now()/1000-sample.sampled_at);
+ const when=new Date(sample.sampled_at*1000).toLocaleTimeString();
+ const prefix=age>12 ? "Last sample" : "Live";
+ renderMotor(sample.motor_output,sample.step,prefix);
+ status.textContent=prefix+" · Brain step "+sample.step.toLocaleString()+" · "+data.window_ms+" ms window · "+when;
+ if(previous?.step===sample.step && previous.sampled_at===sample.sampled_at) return;
+ regionalRows(data,$("liveRegions"));showAnatomy("live/"+sample.step+"/"+sample.sampled_at,data);
+}
+async function pollRegionalView(epoch) {
+ if(epoch!==regional.epoch || !regional.active) return;
+ const controller=new AbortController(); regional.request=controller;
+ const timeout=setTimeout(()=>controller.abort(),4500);
+ try {
+   if(regional.source==="live") {
+     const response=await fetch("/brain/regions",{signal:controller.signal,cache:"no-store"});
+     if(!response.ok) throw Error();
+     const sample=await response.json();
+     if(epoch===regional.epoch) renderLiveRegions(sample);
+   } else {
+     const response=await fetch("/discord",{method:"POST",headers:{"Content-Type":"application/json","X-Cardinal-Desktop":token},
+       body:JSON.stringify({action:"status"}),signal:controller.signal});
+     if(!response.ok) throw Error();
+     const snapshot=await response.json();
+     if(epoch===regional.epoch) {
+       regional.archive=snapshot;discordRenderGraph(snapshot);
+       $("replyArchiveStatus").textContent="";
+     }
+   }
+ } catch {
+   if(epoch===regional.epoch) {
+     if(regional.source==="live") {
+       const sample=regional.sample;
+       renderMotor(sample?.motor_output,sample?.step,"Last sample · Feed unavailable");
+       $("liveRegionalStatus").textContent=sample ? "Feed unavailable · Last sample at step "+sample.step.toLocaleString()+" · "+new Date(sample.sampled_at*1000).toLocaleTimeString() : "Brain feed unavailable. Waiting for the resident controller.";
+     } else $("replyArchiveStatus").textContent="Discord reply history is unavailable.";
+   }
+ } finally {
+   clearTimeout(timeout);
+   if(epoch===regional.epoch) {
+     regional.request=null;
+     regional.timer=setTimeout(()=>pollRegionalView(epoch),regional.source==="live" ? 1100 : 5500);
+   }
+ }
+}
+function syncRegionalView() {
+ const source=$("brainSource").value, active=current==="brain" && !document.hidden;
+ if(regional.active===active && regional.source===source) return;
+ regional.active=active; regional.source=source;
+ ++regional.epoch; clearTimeout(regional.timer); regional.request?.abort();
+ if(!active) return;
+ $("liveRegionalStatus").hidden=source!=="live"; $("replyArchive").hidden=source!=="reply";
+ renderMotor(null,null,source==="live"?"Live":"Saved reply");
+ $("liveRegions").hidden=true; $("replyExtras").hidden=true; showAnatomy("",null);
+ if(source==="live") {
+   regional.sample=null;
+   $("liveRegionalStatus").textContent="Waiting for a brain sample…";
+ } else {
+   $("replyArchiveStatus").textContent="";
+   discordGraphKey="";discordRenderGraph(regional.archive || {});
+ }
+ pollRegionalView(regional.epoch);
+}
+$("brainSource").onchange=syncRegionalView;
+document.addEventListener("visibilitychange",syncRegionalView);
+window.addEventListener("pagehide",()=>{
+ regional.active=false; ++regional.epoch; clearTimeout(regional.timer); regional.request?.abort();
+});
+window.addEventListener("pageshow",syncRegionalView);
+let discordImageMessage = "", discordImageURL = "", discordImageRequest = 0;
+async function drawDiscordSynapses(id,trace) {
+ const container = $("discordGraphScroll");
+ if(discordImageMessage === id) return;
+ discordImageMessage = id;
+ const revision = ++discordImageRequest;
+ if(discordImageURL) URL.revokeObjectURL(discordImageURL);
+ discordImageURL = "";
+ container.replaceChildren();
+ if(!id) return;
+ const sample = trace?.fired_synapses, snapshot = trace?.region_activity || trace?.face_state || trace?.reply_effect || trace?.motor_output;
+ if(!snapshot && sample?.available !== true) {container.textContent = "No firing sample was recorded for this reply."; return;}
+ if(!snapshot && !sample.edges?.length) {container.textContent = "No firing connections in the recorded sample."; return;}
+ container.textContent = "Loading reply visualization…";
+ try {
+   const response = await fetch("/discord/synapses",{method:"POST",headers:{"Content-Type":"application/json","X-Cardinal-Desktop":token},
+     body:JSON.stringify({message_id:id})});
+   if(!response.ok || response.headers.get("Content-Type") !== "image/png") throw Error();
+   const blob = await response.blob();
+   if(revision !== discordImageRequest) return;
+   const image = document.createElement("img");
+   image.alt = snapshot ? "Cardinal’s reply-time face, regional activity and measured changes in next-token probabilities. Numerical readings follow." :
+     "Connections carrying simulated spike activity during this reply. Measurements follow.";
+   discordImageURL = URL.createObjectURL(blob); image.src = discordImageURL;
+   container.replaceChildren(image);
+ } catch {
+   if(revision === discordImageRequest) container.textContent = "The recorded image could not be loaded.";
+ }
+}
+function regionalRows(areas, details) {
+ const table = details.querySelector("tbody");
+ table.replaceChildren();
+ const facts = [];
+ for(const [key,label] of [["fly","Fly"],["human","Human atlas"],["h01","Human H01"]]) {
+   const group = areas?.[key];
+   if(!group) continue;
+   const totals = group.firing.toLocaleString()+" / "+group.units.toLocaleString();
+   facts.push([label+" units fired",totals]);
+   for(const region of group.regions) {
+     const row = table.insertRow(), population = row.insertCell();
+     population.textContent = label;
+     const name = document.createElement("th"); name.scope = "row"; name.textContent = region.name; row.append(name);
+     const firing = region.firing.toLocaleString()+" / "+region.units.toLocaleString();
+     const mean = discordGraphNumber.format(region.mean_rate);
+     row.insertCell().textContent = firing;
+     row.insertCell().textContent = mean;
+     facts.push([label+" · "+region.name,"mean "+mean+" · "+firing+" fired"]);
+   }
+ }
+ details.hidden = !table.rows.length;
+ return facts;
+}
+function discordReplyMeasurements(trace) {
+ const facts = regionalRows(trace.region_activity, $("discordRegions"));
+ const effect = trace.reply_effect, explanation = $("discordEffect");
+ if(effect?.method === "readout_ablation_tv_v1" && effect.positions?.length) {
+   const percent = n => discordGraphNumber.format(n*100)+"%";
+   const fly = percent(effect.without_fly), human = percent(effect.without_human);
+   explanation.textContent = "Muting the fly pathway readout moved "+fly+" of next-token probability mass on average. Muting the human readout moved "+
+     human+". Each comparison used the same prompt and preceding tokens at positions "+effect.positions.join(", ")+".";
+   facts.push(["Fly readout muted",fly+" mean probability mass moved"],["Human readout muted",human+" mean probability mass moved"],
+     ["Sampled token positions",effect.positions.join(", ")]);
+ } else {
+   explanation.textContent = "Decoder influence was not measured for this reply.";
+   facts.push(["Decoder influence","Unmeasured"]);
+ }
+ const face = trace.face_state;
+ if(face?.emotions) {
+   facts.push(["Reply-time expression",Object.entries(face.emotions).map(([name,value])=>name+" "+discordGraphNumber.format(value)).join(" · ")]);
+ }
+ return facts;
+}
+function discordRenderGraph(snapshot) {
+ if(!regional.active || $("brainSource").value !== "reply") return;
+ const history = Array.isArray(snapshot.speech_traces) ? snapshot.speech_traces : [snapshot.last_speech_trace];
+ const confirmed = history.filter(row => row?.source === "resident" && row.trace && typeof row.trace === "object" &&
+   [row.guild_id,row.channel_id,row.message_id].every(id => typeof id === "string" && /^\d{1,20}$/.test(id))).slice(-12).reverse();
+ const selector = $("discordGraphSelector"), selected = confirmed.find(row => row.message_id === selector.value) || confirmed[0];
+ const choice = confirmed.some(row => row.message_id === selector.value) ? selector.value : "";
+ const names = confirmed.map(row => [snapshot.guilds?.find(g => g.id === row.guild_id)?.name,
+   snapshot.channels?.[row.guild_id]?.find(ch => ch.id === row.channel_id)?.name]);
+ const nextKey = JSON.stringify([confirmed,choice,names]); if(nextKey === discordGraphKey) return;
+ discordGraphKey = nextKey;
+ $("replyExtras").hidden = !selected;
+ $("discordGraphEmpty").hidden = Boolean(selected); $("discordGraphBody").hidden = !selected;
+ $("discordGraphFeedback").textContent = "";
+ const jump = $("discordGraphJump"); jump.hidden = true; jump.removeAttribute("href");
+ $("discordGraphText").textContent = "";
+ if(!selected) {selector.replaceChildren(); renderMotor(null,null,"Saved reply"); drawDiscordSynapses("",null); showAnatomy("",null); $("discordGraphFacts").replaceChildren();return;}
+ function target(row) {
+   const guild = snapshot.guilds?.find(g => g.id === row.guild_id)?.name || row.guild_id;
+   const channel = snapshot.channels?.[row.guild_id]?.find(ch => ch.id === row.channel_id)?.name || row.channel_id;
+   return guild + " / #" + channel;
+ }
+ function sentAt(row) {
+   const time = Date.parse(row.sent_at);
+   return Number.isFinite(time) ? new Date(time).toLocaleString() : "Time unavailable";
+ }
+ selector.replaceChildren(new Option("Latest confirmed message",""), ...confirmed.map(row =>
+   new Option(sentAt(row)+" · "+target(row)+" · "+row.message_id,row.message_id)));
+ selector.value = choice;
+ const header = sentAt(selected) + " · " + target(selected);
+ $("discordGraphDate").textContent = header;
+ const expected = "https://discord.com/channels/"+selected.guild_id+"/"+selected.channel_id+"/"+selected.message_id;
+ if(selected.url === expected) {jump.href = expected; jump.hidden = false;}
+ const trace = selected.trace, sample = trace.fired_synapses;
+ renderMotor(trace.motor_output,trace.neuro_step,"Saved reply");
+ showAnatomy("reply/"+selected.message_id,trace.region_activity?.step===trace.neuro_step ? trace.region_activity : null);
+ drawDiscordSynapses(selected.message_id,trace);
+ const replyMeasurements = discordReplyMeasurements(trace);
+ const edges = sample?.available && Array.isArray(sample.edges) ? sample.edges : [];
+ const axes = discordPublicAxes.filter(axis => Number.isFinite(trace.regulation?.[axis])).map(axis =>
+   axis.replaceAll("_"," ")+" "+discordGraphNumber.format(trace.regulation[axis]));
+ const motor = trace.motor || {}, observations = [];
+ const movement = motor.movement, hasAxes = trace.body_connected === true && movement?.unit === "blocks/tick" &&
+   ["x","y","z"].every(axis => Number.isFinite(movement[axis]));
+ $("discordMotion").hidden = !hasAxes;
+ const bars = $("discordMotionAxes"); bars.replaceChildren();
+ if(hasAxes) {
+   const peak = Math.max(.01,...["x","y","z"].map(axis => Math.abs(movement[axis])));
+   for(const axis of ["x","y","z"]) {
+     const row = document.createElement("div"), label = document.createElement("span"), track = document.createElement("span");
+     const bar = document.createElement("i"), value = document.createElement("output");
+     row.className = "axis"; track.className = "track"; track.setAttribute("aria-hidden","true");
+     const rate = movement[axis], width = Math.abs(rate) * 50 / peak;
+     bar.style.left = (rate < 0 ? 50-width : 50)+"%"; bar.style.width = width+"%";
+     label.textContent = axis.toUpperCase(); value.textContent = (rate > 0 ? "+" : "") + discordGraphNumber.format(rate);
+     track.append(bar); row.append(label,track,value); bars.append(row);
+   }
+   observations.push(["x","y","z"].map(axis => axis.toUpperCase()+" "+discordGraphNumber.format(movement[axis])).join(" / ")+" blocks per tick");
+ }
+ if(motor.action) observations.push(motor.action);
+ if(motor.posture) observations.push(motor.posture);
+ if(motor.source) observations.push("source "+motor.source);
+ if(Number.isFinite(motor.tick)) observations.push("tick "+motor.tick);
+ if(Number.isFinite(motor.effort)) observations.push("effort "+discordGraphNumber.format(motor.effort));
+ const conditioning = {numeric:"Numerical input verified",numeric_requested:"Numerical input requested; verification unavailable",prompt:"Mood supplied in the prompt"};
+ const unavailable = "Unavailable", number = value => Number.isFinite(value) ? value.toLocaleString() : unavailable;
+ const facts = [
+   ["Discord attachment",selected.attachment?.filename || "No confirmed upload"],
+   ["Sampled firing connections",sample?.available ? number(edges.length) : unavailable],["Fly cells",number(trace.fly_cells)],["Human regions",number(trace.human_regions)],["Brain update",number(trace.neuro_step)],
+   ["Emotion and regulation",axes.join(", ") || unavailable],
+   ["Movement",observations.length ? observations.join(" · ") + (trace.motor_used ? " · used for this reply" : " · observed only") : unavailable],
+   ["Decoder",[trace.model,conditioning[trace.conditioning]].filter(Boolean).join(" · ") || unavailable]
+ ];
+ for(const [name,measure] of Object.entries(trace.pathways || {})) {
+   const signals = ["fly","human","h01"].filter(key => Number.isFinite(measure?.[key]))
+     .map(key => key+" "+discordGraphNumber.format(measure[key]));
+   if(signals.length) facts.push([name.replaceAll("_"," ")+" pathway",signals.join(" · ")]);
+ }
+ if(Number.isFinite(trace.decoder_passes)) facts.push(["Decoder passes",number(trace.decoder_passes)]);
+ if(Number.isFinite(trace.peak_hidden_shift)) facts.push(["Peak hidden shift",discordGraphNumber.format(trace.peak_hidden_shift)]);
+ const list = $("discordGraphFacts"); list.replaceChildren();
+ for(const [name,value] of facts) {
+   const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+   dt.textContent = name; dd.textContent = value; div.append(dt,dd); list.append(div);
+ }
+ $("discordGraphText").textContent = [header, ...edges.map(edge => edge.source+" → "+edge.target+" · weight "+discordGraphNumber.format(edge.weight)),
+   ...[...replyMeasurements,...facts].map(([name,value]) => name+" — "+value)].join("\n");
+}
+$("discordGraphSelector").onchange = () => discordRenderGraph(regional.archive || {});
+$("discordGraphCopy").onclick = async () => {
+ const text = $("discordGraphText"); if(!text.textContent) return;
+ try {await navigator.clipboard.writeText(text.textContent); $("discordGraphFeedback").textContent = "Measurements copied.";}
+ catch {
+   text.closest("details").open = true; const range = document.createRange(); range.selectNodeContents(text);
+   const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+   $("discordGraphFeedback").textContent = "Press Ctrl+C or ⌘C to copy the selected measurements.";
+ }
+};
+function discordRender() {
+ const s = discordSnapshot, guilds = s.guilds || [], allChannels = s.channels || {};
+ const d = discordDraft || discordSettings(), channels = allChannels[d.guild_id] || [];
+ const allowed = d.allowed[d.guild_id] || [], groups = Object.values(d.allowed).filter(group => group.length);
+ const ready = s.rest_verified === true && Boolean(s.bot?.id), disabled = discordBusy || !discordDraft;
+ const valid = d.mode === "fixed" ? channels.some(ch => ch.id === d.channel_id) :
+   d.mode === "server" ? allowed.length > 0 && guilds.some(g => g.id === d.guild_id) : groups.length > 0;
+ const openers = openerRoutes(d).flatMap(([guild,ids]) => ids.map(id => {
+   const channel = allChannels[guild]?.find(item => item.id === id);
+   const server = guilds.find(item => item.id === guild);
+   return {id,name:(d.mode === "roam" ? (server?.name || guild) + " / " : "") + "#" + (channel?.name || id)};
+ }));
+ $("discordOpener").disabled = disabled || !openers.length;
+ if(openers.length && d.mode !== "fixed") openers.unshift({id:"rotate",name:"Rotate through enabled rooms"});
+ $("discordOpenerHelp").textContent = d.opener_channel_id === "rotate" ?
+   "One opening opportunity every two minutes across the checked rooms. Quiet servers and rooms take turns. Repeated posts are skipped." :
+   d.opener_channel_id ? "Quiet openers stay in this channel. New messages restart its two-minute timer." :
+   "Quiet openers are off. Cardinal can still reply to conversations.";
+ $("discordIdentity").textContent = s.bot?.name || (s.setup?.token === false ? "Bot token needed" : "Disconnected");
+ $("discordVerified").textContent = ready ? "Verified" : s.setup?.token ? "Awaiting verification" : "Token needed";
+ const presenceNames = {online:"Online",connecting:"Connecting…",reconnecting:"Reconnecting…",offline:"Offline",error:"Connection error"};
+ $("discordPresence").textContent = presenceNames[s.presence] || "Unknown";
+ $("discordPresenceDetail").textContent = s.presence_message || "";
+ $("discordPresenceDetail").hidden = !$("discordPresenceDetail").textContent;
+ $("discordRunning").textContent = s.running ? "Running" : "Stopped";
+ const activeGuild = guilds.find(g => g.id === s.active_guild_id);
+ const activeChannel = (allChannels[s.active_guild_id] || []).find(ch => ch.id === s.active_channel_id);
+ $("discordDestination").textContent = s.running && s.active_channel_id ?
+   (activeGuild?.name || s.active_guild_id) + " / #" + (activeChannel?.name || s.active_channel_id) : "—";
+ const visited = s.running && s.settings?.opener_channel_id==="rotate" && Number.isSafeInteger(s.visited_channels) ?
+   "Visited "+s.visited_channels+" of "+openerRoutes(s.settings).reduce((n,[,ids])=>n+ids.length,0)+" enabled rooms this session" : "";
+ $("discordActivity").textContent = [s.message, s.last_message, visited].filter(Boolean).join(" · ");
+ $("discordActivity").hidden = !$("discordActivity").textContent;
+ const direct = s.last_direct, kinds = {dm:"DM",mention:"mention",reply:"reply"}, decision = [];
+ if(s.decision) decision.push(s.decision);
+ if(s.last_opening) {
+   const attempt=s.last_opening, guild=guilds.find(g=>g.id===attempt.guild_id);
+   const room=allChannels[attempt.guild_id]?.find(c=>c.id===attempt.channel_id);
+   if(guild && room) decision.push("Last quiet opening in "+guild.name+" / #"+room.name+" · "+attempt.decision);
+ }
+ if(direct && Object.hasOwn(kinds,direct.kind)) {
+   const timings = [];
+   if(Number.isFinite(direct.start_ms)) timings.push("started in "+discordGraphNumber.format(direct.start_ms)+" ms");
+   if(Number.isFinite(direct.sent_ms)) timings.push("sent in "+discordGraphNumber.format(direct.sent_ms)+" ms");
+   if(timings.length) decision.push("Last "+kinds[direct.kind]+" "+timings.join(", "));
+ }
+ $("discordDecision").textContent = decision.join(" · ");
+ $("discordDecision").hidden = !decision.length;
+ const invite = ready && /^\d{15,22}$/.test(s.bot?.id || "");
+ $("discordInviteWrapper").hidden = !invite;
+ $("discordBotId").textContent = invite ? s.bot.id : "";
+ if(invite) $("discordInvite").href = "https://discord.com/oauth2/authorize?scope=bot&permissions=101376&client_id=" + s.bot.id;
+ else $("discordInvite").removeAttribute("href");
+ const command = s.command || {};
+ const statusLabel = (value,yes,no) => value === true ? yes : value === false ? no : "Not checked";
+ $("discordCommandRegistered").textContent = statusLabel(command.registered,"Registered","Unconfirmed");
+ $("discordCommandUser").textContent = statusLabel(command.user_install,"Enabled","Disabled");
+ $("discordCommandGateway").textContent = statusLabel(command.gateway_delivery,"Discord Gateway","External endpoint");
+ const ctx = command.last_context;
+ const contextDetail = $("discordCommandContext");
+ contextDetail.hidden = !ctx;
+ if(ctx) {
+   const counts = Number.isSafeInteger(ctx.readable) ? ctx.readable : 0;
+   const access = {available:"Channel history was readable.",partial:"Only part of the channel history was available.",
+     empty:"The channel returned no earlier messages.",unavailable:"Channel history was unavailable.",
+     redacted:"Discord withheld the channel’s message text.",rate_limited:"Discord temporarily limited history reads.",
+     error:"The channel history request failed."};
+   const source = {selected:" Included the selected post.",pasted:" Included the excerpt you supplied.",
+     previous_selection:" Used the post supplied in an earlier command."};
+   contextDetail.textContent = "Last summon received "+counts+" channel "+(counts === 1 ? "message" : "messages")+". "+
+     (access[ctx.status] || "")+(source[ctx.source] || "");
+ }
+ const grant = command.message_content_allowed, gatewayContent = discordSnapshot.message_content_gateway;
+ $("discordMessageContent").textContent = gatewayContent === true ? "Enabled on the live connection" :
+     grant === true ? (gatewayContent === false ? "Limited on this connection" : "Enabled for the app") :
+     grant === false ? "Limited to commands, mentions and bot DMs" : "Not checked";
+ $("discordEnableContent").hidden = grant !== false;
+ $("discordEnableContent").disabled = discordBusy;
+ $("discordCommandDetail").textContent = command.message || "";
+ $("discordCommandDetail").hidden = !command.message;
+ $("discordRegisterCommand").disabled = discordBusy || !ready;
+ const personal = $("discordPersonalInstall");
+ personal.hidden = !(invite && command.user_install === true && command.registered === true &&
+   (!command.application_id || command.application_id === s.bot.id));
+ if(personal.hidden) personal.removeAttribute("href");
+ else personal.href = "https://discord.com/oauth2/authorize?client_id="+s.bot.id+"&scope=applications.commands&integration_type=1";
+ const changed = JSON.stringify(d) !== discordSaved;
+ const hasRoutes = openerRoutes(d).some(([,ids]) => ids.length);
+ $("discordStart").disabled = disabled || !ready || s.running || (hasRoutes && !valid);
+ $("discordStop").disabled = discordBusy || !s.running;
+ $("discordSave").disabled = disabled || !changed || (hasRoutes && !valid);
+ $("discordRefresh").disabled = discordBusy;
+ $("discordCredentialSave").disabled = discordBusy || discordCredentialBusy;
+ $("discordFixedLabel").hidden = d.mode !== "fixed";
+ $("discordAllowField").hidden = d.mode === "fixed";
+ $("discordMode").disabled = disabled;
+ $("discordGuild").disabled = disabled || !guilds.length;
+ $("discordChannel").disabled = disabled || !channels.length;
+ $("discordAllowField").disabled = disabled;
+ $("discordShareGraph").disabled = disabled;
+ $("discordShareGraph").checked = d.share_signal_graph;
+ $("discordModeHelp").textContent = {fixed:"Cardinal stays in the selected channel.",server:"Cardinal chooses among the checked channels in the selected server.",roam:"Choose a server to edit its allowed channels. Cardinal can move between all servers with checked channels."}[d.mode];
+ if(!hasRoutes) $("discordModeHelp").textContent += " With no channels selected, Cardinal listens for DMs and /cardinal commands.";
+ $("discordCount").hidden = d.mode !== "roam";
+ $("discordCount").textContent = groups.reduce((sum, group) => sum + group.length, 0) + " allowed channels across " + groups.length + (groups.length===1 ? " server." : " servers.");
+ const testChannel = $("discordTestChannel");
+ if(discordTestGuild !== d.guild_id) {
+   discordTestGuild = d.guild_id;
+   testChannel.value = ""; discordClearTest();
+ }
+ $("discordTestLabel").textContent = "Test channel" + (d.guild_id ? " in " + (guilds.find(g => g.id === d.guild_id)?.name || d.guild_id) : "");
+ $("discordTestSend").disabled = disabled || !ready || !channels.some(ch => ch.id === testChannel.value);
+ testChannel.disabled = disabled || !ready || !channels.length;
+ $("discordTestText").disabled = discordBusy;
+ $("discordTestGraph").disabled = discordBusy || Boolean($("discordTestText").value.trim());
+ const key = JSON.stringify([d, guilds, channels, openers, Object.hasOwn(allChannels, d.guild_id), ready]);
+ if(key === discordViewKey) return;
+ discordViewKey = key;
+ $("discordMode").value = d.mode;
+ discordSelect($("discordOpener"), openers, d.opener_channel_id, "Off");
+ discordSelect($("discordGuild"), guilds, d.guild_id, guilds.length ? "Choose a server" : "Refresh to discover servers");
+ discordSelect($("discordChannel"), channels.map(ch => ({...ch, name:"#" + ch.name})), d.channel_id,
+   channels.length ? "Choose a channel" : "No channels loaded");
+ discordSelect(testChannel, channels.map(ch => ({...ch, name:"#" + ch.name})), testChannel.value, "Choose a test channel");
+ const list = $("discordAllowed"); list.replaceChildren();
+ for(const ch of channels) {
+   const label = document.createElement("label"), box = document.createElement("input");
+   box.type = "checkbox"; box.value = ch.id; box.checked = allowed.includes(ch.id);
+   box.onchange = () => {
+     const selected = new Set(discordDraft.allowed[discordDraft.guild_id] || []);
+     if(box.checked) selected.add(ch.id); else selected.delete(ch.id);
+     if(selected.size) discordDraft.allowed[discordDraft.guild_id] = Array.from(selected);
+     else delete discordDraft.allowed[discordDraft.guild_id];
+     discordEdit();
+     [...list.querySelectorAll("input")].find(input => input.value === ch.id)?.focus();
+   };
+   label.append(box, "#" + ch.name); list.append(label);
+ }
+ if(!channels.length) list.textContent = !d.guild_id ? "Choose a server to see its channels." :
+   Object.hasOwn(allChannels, d.guild_id) ? "No eligible text channels found in this server." : "Channels have not been loaded.";
+}
+function discordAccept(s, reset = false) {
+ const previouslyClean = !discordDraft || JSON.stringify(discordDraft) === discordSaved;
+ discordSnapshot = s;
+ const saved = discordSettings(s.settings);
+ if(reset || previouslyClean) discordDraft = discordSettings(saved);
+ discordSaved = JSON.stringify(saved);
+ discordRender();
+}
+function discordEdit() {
+ const destinations=openerRoutes(discordDraft);
+ const rotating=discordDraft.opener_channel_id==="rotate" && discordDraft.mode!=="fixed" && destinations.some(([,ids])=>ids.length);
+ if(!rotating && !destinations.some(([,ids]) => ids.includes(discordDraft.opener_channel_id))) discordDraft.opener_channel_id = "";
+ discordNotice("Changes pending. Save settings or start chatting to apply them.");
+ discordRender();
+}
+async function discordStatus() {
+ if(discordBusy || discordPolling) return;
+ discordPolling = true;
+ const version = discordVersion;
+ try {
+   const s = await dataPost("/discord", {action:"status"});
+   if(version !== discordVersion) return;
+   if(!discordDraft && !s.bot?.id) $("discordSetup").open = true;
+   if(discordStatusIssue && $("discordFeedback").textContent === discordStatusIssue) discordNotice("");
+   discordStatusIssue = ""; discordAccept(s);
+ } catch(e) {
+   if(version === discordVersion) {
+     discordStatusIssue = e.message; discordNotice(e.message, true);
+     $("discordPresence").textContent = $("discordRunning").textContent = "Unknown";
+     $("discordPresenceDetail").hidden = true;
+   }
+ } finally {discordPolling = false;}
+}
+async function discordAction(action) {
+ if(discordBusy) return;
+ discordBusy = true; discordVersion++; discordRender();
+ const request = (action, data = {}) => dataPost("/discord", {action, ...data});
+ try {
+   if(action === "channels") {
+     discordNotice("Loading channels…");
+     discordAccept(await request("channels", {guild_id:discordDraft.guild_id}));
+   } else if(action === "enable_context") {
+     discordNotice("Enabling message content…");
+     discordAccept(await request(action));
+     discordNotice("Discord confirmed the message content grant.");
+     return;
+   } else if(action === "register_command") {
+     discordNotice("Registering /cardinal…");
+     discordAccept(await request(action));
+     const result = discordSnapshot.command || {};
+     discordNotice(result.message || "Discord has not confirmed registration.",result.registered !== true);
+     return;
+   } else if(action === "refresh") {
+     discordNotice("Connecting to Discord…");
+     discordAccept(await request("refresh"));
+     if(discordSnapshot.guilds?.some(g => g.id === discordDraft.guild_id))
+       discordAccept(await request("channels", {guild_id:discordDraft.guild_id}));
+   } else {
+     if(action === "save" || (action === "start" && JSON.stringify(discordDraft) !== discordSaved))
+       discordAccept(await request("save", {settings:discordDraft}), true);
+     if(action !== "save") {
+       discordNotice(action === "start" ? "Starting…" : "Stopping…");
+       discordAccept(await request(action));
+     }
+   }
+   const feedback = {refresh:discordSnapshot.guilds?.length ? "Server list refreshed." : "No servers found. You can start Cardinal for DMs and slash commands.",
+     channels:"", save:"Settings saved.", start:"Chat started.", stop:"Chat stopped."};
+   discordNotice(feedback[action]);
+ } catch(e) {discordNotice(e.message, true);}
+ finally {discordBusy = false; discordRender();}
+}
+$("discordGuild").onchange = () => {
+ discordDraft.guild_id = $("discordGuild").value; discordDraft.channel_id = ""; discordEdit();
+ if(discordDraft.guild_id) discordAction("channels");
+};
+$("discordEnableContent").onclick = () => discordAction("enable_context");
+$("discordMode").onchange = () => {discordDraft.mode = $("discordMode").value; discordEdit();};
+$("discordChannel").onchange = () => {discordDraft.channel_id = $("discordChannel").value; discordEdit();};
+$("discordOpener").onchange = () => {discordDraft.opener_channel_id = $("discordOpener").value; discordEdit();};
+$("discordRefresh").onclick = () => discordAction("refresh");
+$("discordRegisterCommand").onclick = () => discordAction("register_command");
+$("discordSave").onclick = () => discordAction("save");
+$("discordStart").onclick = () => discordAction("start");
+$("discordStop").onclick = () => discordAction("stop");
+$("discordShareGraph").onchange = () => {discordDraft.share_signal_graph = $("discordShareGraph").checked; discordEdit();};
+function discordClearTest() {
+ discordTestPending = null;
+ $("discordTestLink").hidden = true; $("discordTestLink").removeAttribute("href");
+ $("discordTestFeedback").textContent = ""; $("discordTestFeedback").dataset.error = "false";
+}
+$("discordTestChannel").onchange = () => {discordClearTest(); discordRender();};
+$("discordTestGraph").onchange = discordClearTest;
+$("discordTestText").oninput = () => {discordClearTest(); discordRender();};
+$("discordTestForm").onsubmit = async event => {
+ event.preventDefault();
+ const guild_id = discordTestGuild, channel_id = $("discordTestChannel").value;
+ const text = $("discordTestText").value.trim(), feedback = $("discordTestFeedback"), link = $("discordTestLink");
+ if(discordBusy || !discordSnapshot.rest_verified || !discordSnapshot.channels?.[guild_id]?.some(ch => ch.id === channel_id)) return;
+ if(!discordTestPending) {
+   discordTestPending = {action:"send_test",guild_id,channel_id,text,request_id:crypto.randomUUID()};
+   if(!text && $("discordTestGraph").value) discordTestPending.include_signal_graph = $("discordTestGraph").value === "yes";
+ }
+ discordBusy = true; discordVersion++; discordRender();
+ link.hidden = true; link.removeAttribute("href");
+ feedback.dataset.error = "false"; feedback.textContent = "Sending…";
+ try {
+   const response = await dataPost("/discord", discordTestPending);
+   const message = response.test_message;
+   if(!message || message.guild_id !== guild_id || message.channel_id !== channel_id || !/^\d{1,20}$/.test(message.id) ||
+     message.url !== "https://discord.com/channels/" + guild_id + "/" + channel_id + "/" + message.id)
+     throw Error("Discord delivery could not be confirmed.");
+   discordAccept(response);
+   link.href = message.url; link.hidden = false;
+   feedback.textContent = "Message sent."; discordTestPending = null;
+ } catch(e) {feedback.textContent = e.message; feedback.dataset.error = "true";}
+ finally {discordBusy = false; discordRender();}
+};
+let discordCredentialBusy = false;
+$("discordCredentialForm").onsubmit = async event => {
+ event.preventDefault();
+ if(discordCredentialBusy || discordBusy) return;
+ const field = $("discordCredential"), feedback = $("discordCredentialFeedback");
+ const credential = field.value.trim(); field.value = "";
+ if(!credential) {feedback.textContent = "Enter the application’s bot token."; return;}
+ discordCredentialBusy = true; discordBusy = true; discordVersion++;
+ $("discordCredentialSave").disabled = true; field.disabled = true;
+ feedback.textContent = "Saving…"; discordRender();
+ let saved = false;
+ try {
+   const s = await dataPost("/discord", {action:"credential", token:credential});
+   discordAccept(s, false); saved = true;
+   feedback.textContent = "Token saved. Checking the bot account…";
+ } catch {feedback.textContent = "Couldn’t save the bot token. Check the token and try again.";}
+ finally {
+   discordBusy = false; discordRender();
+   if(saved) {
+     await discordAction("refresh");
+     feedback.textContent = discordSnapshot.bot?.id && $("discordFeedback").dataset.error !== "true" ?
+       "Bot account verified. Use the invite below to add it to a server." :
+       "Token saved. Check the connection status, then try Connect / refresh servers.";
+   }
+   field.disabled = false; discordCredentialBusy = false; $("discordCredentialSave").disabled = false;
+ }
+};
+let discordDraftBusy = false;
+function discordDraftControls() {
+ $("discordGenerate").disabled = discordDraftBusy || !$("discordIncoming").value.trim();
+ $("discordCopy").disabled = !$("discordReply").value.trim();
+}
+function discordDraftFeedback(message, error = false) {
+ $("discordDraftFeedback").textContent = message;
+ $("discordDraftFeedback").dataset.error = String(error);
+}
+$("discordIncoming").oninput = discordDraftControls;
+$("discordReply").oninput = discordDraftControls;
+$("discordDraftForm").onsubmit = async event => {
+ event.preventDefault();
+ const text = $("discordIncoming").value.trim(), context = $("discordDirection").value.trim();
+ if(!text || discordDraftBusy) return;
+ discordDraftBusy = true; discordDraftControls();
+ $("discordIncoming").readOnly = $("discordDirection").readOnly = $("discordReply").readOnly = true;
+ discordDraftFeedback("Generating a local draft…");
+ try {
+   const response = await dataPost("/discord", {action:"draft", text, context});
+   if(typeof response.draft !== "string" || !response.draft.trim()) throw Error("The model returned an empty draft.");
+   $("discordReply").value = response.draft;
+   discordDraftFeedback("Draft ready to edit.");
+ } catch(e) {discordDraftFeedback(e.message, true);}
+ finally {
+   discordDraftBusy = false;
+   $("discordIncoming").readOnly = $("discordDirection").readOnly = $("discordReply").readOnly = false;
+   discordDraftControls();
+ }
+};
+$("discordCopy").onclick = async () => {
+ try {
+   await navigator.clipboard.writeText($("discordReply").value);
+   discordDraftFeedback("Draft copied.");
+ } catch {
+   $("discordReply").focus(); $("discordReply").select();
+   discordDraftFeedback("Press Ctrl+C or ⌘C to copy the selected draft.");
+ }
+};
+const face = {active:false, epoch:0, timer:null, request:null, renderer:null, loading:null, rendererFailed:false,
+ last:null, sampleKey:"", changedAt:0, observedChange:false, mode:"waiting", animated:false, displayKey:"", destroyed:false, retryAt:0};
+function faceMeasurements(sample) {
+ const values = {...sample.emotions};
+ if(Number.isFinite(sample.regulation.nociception)) values.pain = sample.regulation.nociception;
+ const entries = Object.entries(values).filter(([key,value]) => /^[a-z][a-z_]{0,30}$/.test(key) && Number.isFinite(value));
+ const key = JSON.stringify(entries);
+ if(key === face.displayKey) return;
+ face.displayKey = key;
+ const list = $("faceValues"); list.replaceChildren();
+ for(const [name,value] of entries) {
+   const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+   dt.textContent = name.replaceAll("_"," "); dd.textContent = value.toFixed(3);
+   row.append(dt,dd); list.append(row);
+ }
+ $("faceSignals").hidden = !entries.length;
+}
+function facePaint() {
+ const labels = {waiting:"Waiting for a brain sample",live:face.observedChange?"Live brain signal":"Brain sample received",
+   frozen:"Brain step paused · expression held",offline:face.last ? "Brain offline · last expression held" : "Brain offline"};
+ $("faceView").dataset.signal = face.mode;
+ if($("faceStatus").textContent !== labels[face.mode]) $("faceStatus").textContent = labels[face.mode];
+ const show = Boolean(face.renderer && face.last && !face.rendererFailed);
+ $("faceCanvas").hidden = !show; $("facePlaceholder").hidden = show;
+ if(!show) $("facePlaceholder").textContent = face.rendererFailed ? "The face renderer is unavailable." :
+   face.last ? "Loading face geometry…" : face.mode === "offline" ? "No brain sample available." : "Waiting for a brain sample";
+ if(face.last) {
+   $("faceStep").textContent = "Brain step "+face.last.step.toLocaleString();
+   faceMeasurements(face.last);
+ }
+ const animate = face.active && show && face.mode === "live";
+ if(face.renderer && face.animated !== animate) {face.renderer.setActive(animate); face.animated = animate;}
+}
+function loadFace() {
+ if(face.renderer || face.loading) return;
+ const script = () => new Promise((resolve,reject) => {
+   const tag = document.createElement("script"); tag.src = "/face/renderer.js"; tag.async = true;
+   tag.onload = resolve; tag.onerror = () => {tag.remove(); reject(Error("Renderer unavailable"));}; document.head.append(tag);
+ });
+ face.rendererFailed = false;
+ face.loading = (async () => {
+   if(!window.CardinalFace) await script();
+   if(face.destroyed) return;
+   const renderer = await window.CardinalFace.mount($("faceCanvas"));
+   if(face.destroyed) {renderer.destroy(); return;}
+   face.renderer = renderer; renderer.setActive(false); face.animated = false;
+   if(face.last) renderer.update(face.last.emotions,face.last.regulation);
+ })().catch(() => {face.rendererFailed = true;face.retryAt = Date.now()+10000;}).finally(() => {
+   face.loading = null; if(!face.destroyed) facePaint();
+ });
+}
+async function pollFace(epoch) {
+ const req = new AbortController(); face.request = req;
+ const timeout = setTimeout(() => req.abort(),2500);
+ try {
+   const response = await fetch("/face/state",{cache:"no-store",signal:req.signal});
+   if(!response.ok) throw Error("Face state unavailable");
+   const data = await response.json(); if(epoch !== face.epoch) return;
+   if(!data?.available || !Number.isSafeInteger(data.step) || !data.emotions || !data.regulation ||
+      !Object.values(data.emotions).some(Number.isFinite)) throw Error("No brain sample");
+   const measurements = [data.emotions,data.regulation].map(axes => Object.keys(axes).sort()
+     .filter(key => Number.isFinite(axes[key])).map(key => [key,axes[key]]));
+   const sampleKey = JSON.stringify([data.step,...measurements]);
+   if(sampleKey !== face.sampleKey) {
+     if(face.last) face.observedChange = true;
+     face.changedAt = Date.now(); face.sampleKey = sampleKey; face.last = data;
+     face.renderer?.update(data.emotions,data.regulation);
+   }
+   face.mode = Date.now()-face.changedAt >= 8000 ? "frozen" : "live";
+ } catch {if(epoch === face.epoch) face.mode = "offline";}
+ finally {
+   clearTimeout(timeout);
+   if(epoch === face.epoch) {
+     face.request = null; facePaint();
+     if(face.active) {
+       if(face.rendererFailed && Date.now() >= face.retryAt) loadFace();
+       face.timer = setTimeout(() => pollFace(epoch),650);
+     }
+   }
+ }
+}
+const selfEditor = {saved:null, newer:null, file:undefined, preview:"", imageKey:"", imageRequest:0,
+ reading:false, saving:false, available:false, epoch:0};
+const selfHeaders = {"X-Cardinal-Desktop":token};
+function selfEdited() {
+ return selfEditor.saved && ($("selfBio").value !== selfEditor.saved.bio || selfEditor.file !== undefined);
+}
+function selfControls() {
+ $("selfFields").disabled = !selfEditor.saved || selfEditor.saving;
+ $("selfApply").disabled = !selfEdited() || !selfEditor.available || selfEditor.saving;
+ $("selfApply").textContent = selfEditor.newer ? "Apply my edits" : "Apply";
+ $("selfReload").hidden = !selfEdited();
+ $("selfPortraitRemove").hidden = selfEditor.file === null || !(selfEditor.file || selfEditor.saved?.portrait);
+}
+function showSelfImage(url) {
+ const old = selfEditor.preview;
+ selfEditor.preview = url;
+ if(url) $("selfPortrait").src = url; else $("selfPortrait").removeAttribute("src");
+ $("selfPortrait").hidden = !url; $("selfPortraitEmpty").hidden = !!url;
+ if(old) URL.revokeObjectURL(old);
+}
+async function selfImage() {
+ const {file,saved} = selfEditor;
+ const key = file === undefined ? saved?.portrait?.sha256 || "" : file;
+ if(key === selfEditor.imageKey) return;
+ selfEditor.imageKey = key;
+ const seq = ++selfEditor.imageRequest;
+ showSelfImage(file ? URL.createObjectURL(file) : "");
+ $("selfPortraitEmpty").textContent = key ? "Loading portrait…" : "No portrait";
+ if(file !== undefined || !key) return;
+ try {
+   const r = await fetch("/face/identity/portrait.png?revision="+saved.revision,{headers:selfHeaders,cache:"no-store"});
+   if(!r.ok || r.status === 204) throw Error();
+   const image = await r.blob();
+   if(selfEditor.imageRequest === seq) showSelfImage(URL.createObjectURL(image));
+ } catch {
+   if(selfEditor.imageRequest !== seq) return;
+   selfEditor.imageKey = null; $("selfPortraitEmpty").textContent = "Portrait unavailable";
+ }
+}
+function selfActivity(profile) {
+ const a = profile.activity;
+ const output = $("selfActivity");
+ output.hidden = !a || !Number.isSafeInteger(a.applications);
+ if(output.hidden) return;
+ if(!profile.bio && !profile.portrait) {
+   output.textContent = "Add a biography or portrait to start recall.";
+   return;
+ }
+ const recall = a.applications > 0
+   ? "Last recalled at brain step "+Number(a.step).toLocaleString()+" · "+a.applications.toLocaleString()+(a.applications === 1 ? " update" : " updates")
+   : "Waiting for the next brain update.";
+ output.textContent = profile.portrait && profile.portrait_impression
+   ? recall + ". Recalled portrait colors — " + profile.portrait_impression
+   : recall;
+}
+function useSelf(profile) {
+ selfEditor.saved = profile; selfEditor.newer = null; selfEditor.file = undefined;
+ $("selfPortraitFile").value = ""; $("selfBio").value = profile.bio;
+ selfImage(); selfControls();
+}
+async function readSelf() {
+ if(selfEditor.reading || selfEditor.saving) return;
+ selfEditor.reading = true;
+ const epoch = selfEditor.epoch;
+ try {
+   const r = await fetch("/face/identity",{headers:selfHeaders,cache:"no-store"});
+   const profile = await r.json();
+   if(epoch !== selfEditor.epoch) return;
+   if(!r.ok || !Number.isSafeInteger(profile.revision) || typeof profile.bio !== "string") throw Error();
+   const recovered = !selfEditor.available;
+   selfEditor.available = true;
+   selfActivity(profile);
+   if(selfEditor.saved?.revision !== profile.revision) {
+     if(selfEdited()) {
+       selfEditor.newer = profile;
+       $("selfStatus").textContent = "The saved profile changed. Apply your edits to the latest version or load the saved profile.";
+     } else {
+       useSelf(profile); $("selfStatus").textContent = "";
+     }
+   } else {
+     selfImage();
+     if(recovered) $("selfStatus").textContent = selfEdited() ? "Unapplied changes." : "";
+   }
+ } catch {
+   if(epoch !== selfEditor.epoch) return;
+   selfEditor.available = false; $("selfActivity").hidden = true;
+   $("selfStatus").textContent = "Self-image unavailable. Waiting for the resident controller.";
+ } finally { selfEditor.reading = false; selfControls(); }
+}
+function selfChanged() {
+ if(!selfEditor.newer) $("selfStatus").textContent = selfEdited() ? "Unapplied changes." : "";
+ selfControls();
+}
+$("selfBio").addEventListener("input",selfChanged);
+$("selfPortraitFile").addEventListener("change",e=>{
+ const file = e.target.files[0]; if(!file) return;
+ if(!["image/png","image/jpeg"].includes(file.type) || file.size > 6*1024*1024 || !file.size) {
+   e.target.value = ""; $("selfStatus").textContent = "Choose a PNG or JPEG of 6 MiB or less."; return;
+ }
+ selfEditor.file = file; selfImage(); selfChanged();
+});
+$("selfPortraitRemove").onclick = ()=>{
+ selfEditor.file = selfEditor.saved?.portrait ? null : undefined;
+ $("selfPortraitFile").value = ""; selfImage(); selfChanged();
+};
+$("selfReload").onclick = ()=>{
+ useSelf(selfEditor.newer || selfEditor.saved); $("selfStatus").textContent = "Saved profile loaded.";
+};
+$("selfForm").onsubmit = async e=>{
+ e.preventDefault(); if(!$("selfFields").disabled && !$("selfApply").disabled) {
+   const base = selfEditor.newer || selfEditor.saved;
+   const bio = $("selfBio").value === selfEditor.saved.bio ? base.bio : $("selfBio").value;
+   if(Array.from(bio).length > 3000){$("selfStatus").textContent = "Use 3,000 characters or fewer.";return;}
+   selfEditor.saving = true; selfEditor.epoch++; selfControls();
+   $("selfStatus").textContent = "Applying…";
+   try {
+     const body = {revision:base.revision,bio};
+     if(selfEditor.file === null) body.portrait = null;
+     else if(selfEditor.file) {
+       const reader = new FileReader();
+       body.portrait = await new Promise((resolve,reject)=>{
+         reader.onload = ()=>resolve(reader.result.split(",")[1]);
+         reader.onerror = ()=>reject(Error("The portrait could not be read."));
+         reader.readAsDataURL(selfEditor.file);
+       });
+     }
+     const r = await fetch("/face/identity",{method:"POST",headers:{...selfHeaders,"Content-Type":"application/json"},body:JSON.stringify(body)});
+     const profile = await r.json();
+     if(!r.ok) throw Error(r.status === 409 ? "The saved profile changed. Refreshing the latest version…" : profile.error || "Could not apply the profile.");
+     useSelf(profile); selfActivity(profile); $("selfStatus").textContent = "Profile applied.";
+   } catch(error) { $("selfStatus").textContent = error.message; }
+   finally { selfEditor.saving = false; selfControls(); readSelf(); }
+ }
+};
+function syncFaceVisibility() {
+ const active = current === "face" && !document.hidden;
+ if(active === face.active) return;
+ face.active = active; face.epoch++; clearTimeout(face.timer); face.request?.abort(); face.request = null;
+ if(active) {
+   face.mode = "waiting"; loadFace(); pollFace(face.epoch); readSelf();
+ }
+ facePaint();
+}
+document.addEventListener("visibilitychange",syncFaceVisibility);
+window.addEventListener("pagehide", event => {
+ face.active = false; face.epoch++; clearTimeout(face.timer); face.request?.abort();
+ face.renderer?.setActive(false); face.animated = false;
+ if(!event.persisted) {face.destroyed = true; face.renderer?.destroy();}
+});
+window.addEventListener("pageshow",syncFaceVisibility);
+async function poll(){if(current==="discord")discordStatus();if(face.active)readSelf();try{await pollOnce();if(current==="multiplayer"){await refreshRemote();await refreshPractice()}}catch(e){$("resident").textContent="Desktop host disconnected"}setTimeout(poll,2200)}
+page(fromHash());poll();
+</script></html>

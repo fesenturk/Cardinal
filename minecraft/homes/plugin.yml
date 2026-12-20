@@ -1,0 +1,14 @@
+name: CardinalHomes
+version: '1.0'
+main: local.cardinal.homes.CardinalHomes
+api-version: '26.3'
+depend: [CardinalBridge]
+commands:
+  home:
+    description: Return to your saved home or the mansion foyer.
+  sethome:
+    description: Save your home at your feet.
+  mansion:
+    description: Travel to the installed mansion foyer.
+  back:
+    description: Return to the location before your previous teleport.

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cardinal · Brain activity</title>
+<style>
+:root{color-scheme:dark;--ink:#f1f0ef;--quiet:#abb7c6;--line:#303744;--panel:#1a202b;--fly:#80dcce;--human:#ffb181}
+*{box-sizing:border-box}body{margin:0;background:#11151e;color:var(--ink);font:15px/1.5 Inter,"Segoe UI",sans-serif}main{max-width:1480px;margin:auto;padding:26px clamp(15px,4vw,55px) 42px}
+header,.bar,.metrics,.switches,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}h1{font:normal clamp(32px,4vw,50px)/1.15 "STIX Two Text",Georgia,serif;margin:0}h2{font-size:17px;margin:0 0 10px}p{margin:5px 0 11px}.quiet,small{color:var(--quiet)}a{color:var(--fly)}button,input,select{font:inherit;color:var(--ink);background:#232c39;border:1px solid #485261;border-radius:6px;padding:5px 9px}button,select{cursor:pointer}button:hover,select:hover{background:#354254}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--fly)}.bar{justify-content:space-between;margin-bottom:10px}
+.viz{border:1px solid var(--line);border-radius:12px;background:#101620;overflow:hidden;position:relative}.viz canvas{display:block;width:100%;height:clamp(345px,46vh,600px)}#points{position:absolute;inset:0;touch-action:none;cursor:grab}#points:active{cursor:grabbing}.key{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap}.fly{color:var(--fly)}.human{color:var(--human)}.bridges{color:#cda4e7}.metrics{gap:clamp(17px,4vw,66px);margin:16px 0 22px}.metrics strong{display:block;font-size:22px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.metrics span{color:var(--quiet);font-size:13px}.grid{display:grid;grid-template-columns:1.08fr 1fr 1fr;gap:14px}.card{padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-width:0}.row{display:grid;grid-template-columns:minmax(76px,1.1fr) 2fr 38px;gap:9px;align-items:center;font-size:13px;margin:5px 0}.row output{text-align:right;color:var(--quiet);font-variant-numeric:tabular-nums}meter{width:100%;height:11px;accent-color:var(--fly)}.track::-webkit-meter-optimum-value{background:#77c6bf}.row:nth-child(even) .track::-webkit-meter-optimum-value{background:#a8b8d6}label{font-size:13px}input{min-width:0;width:100%;max-width:255px}form{flex-wrap:nowrap;margin:10px 0}.chip{font-size:13px;color:var(--quiet)}.live{color:#96ddad}#inspect,#sources{font-size:13px;color:var(--quiet)}#inspect strong{color:var(--ink);overflow-wrap:anywhere}.tiny{font-size:12px}.tag{white-space:nowrap}
+#parcel{max-width:100%}#inspect a{overflow-wrap:anywhere}
+.mind{display:grid;grid-template-columns:minmax(145px,196px) minmax(210px,1fr) minmax(205px,1fr);gap:24px;align-items:center;margin:18px 0}.mind canvas{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:6px;background:#171c27;image-rendering:pixelated}.mind h2{margin:4px 0 8px}.mind p{margin:6px 0}.mind form{display:flex;flex-wrap:wrap;gap:6px}.mind input{min-width:0;width:145px}.desire-row{display:grid;grid-template-columns:minmax(78px,1fr) 1.3fr 3em;gap:6px;align-items:center;margin:4px 0}.desire-row meter{width:100%;accent-color:#74b6a3}.mind button{min-height:30px}@media(max-width:700px){.mind{grid-template-columns:105px 1fr;gap:12px}.mind .desires{grid-column:1/-1}}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.card:last-child{grid-column:1/-1}}@media(max-width:560px){main{padding-top:14px}.grid{display:block}.card{margin-top:9px}.metrics{gap:12px 24px}.bar{align-items:flex-start}.viz canvas{height:345px}.key{font-size:12px}.metrics strong{font-size:18px}}
+#mindCue{width:100%;resize:vertical;border:1px solid var(--line);background:#202a37;color:inherit;border-radius:6px;padding:9px 11px;font:inherit}#imagine{align-items:center}#mindImage[data-dream]{image-rendering:auto} .mind a{margin-right:8px}
+#imageDialog{position:fixed;margin:auto;background:#151e29;color:#ecf4f7;border:1px solid #495767;border-radius:10px;max-width:94vw}#imageDialog figure{margin:10px 0 0}#imageDialog img{display:block;max-height:68vh;max-width:82vw;margin:auto}#imageDialog figcaption{font-size:13px;margin:8px 0}#imageDialog::backdrop{background:#101722bc}#imagination,#anatomy{scroll-margin:10px}
+
+.desk-imagery main{max-width:1180px;margin:0 auto;padding:24px}.desk-imagery main>:not(.mind):not(#prediction){display:none}.desk-imagery #prediction{margin-top:14px}
+.desk-imagery .mind{display:grid;grid-template-columns:minmax(240px,1.05fr) minmax(240px,1fr);gap:20px 28px;align-items:start;margin:0;padding:22px}
+.desk-imagery .visuals{grid-row:1/3;display:flex;flex-direction:column;gap:14px}.desk-imagery .retina-block{order:2;max-width:145px}.desk-imagery .dream-block{order:1;width:min(100%,512px)}
+.desk-imagery .mind h2{font-size:24px}.desk-imagery .mind strong{font-size:19px}.desk-imagery .mind form{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.desk-imagery .mind textarea{flex-basis:100%}.desk-imagery .mind .desires{grid-column:2}.desk-imagery #mindSource{line-height:1.65}
+@media(max-width:640px){.desk-imagery main{padding:10px}.desk-imagery .mind{display:flex;flex-direction:column;padding:13px}.desk-imagery .visuals{width:100%}.desk-imagery .retina-block{max-width:100px}}
+
+#mindImage,#mindImage[data-dream]{aspect-ratio:auto;image-rendering:pixelated}#imageDialog img{image-rendering:pixelated;width:min(540px,82vw)}#signalTools{margin:10px 0}#signalTools label{margin-right:8px}#mindTime{width:100px;vertical-align:middle}
+.mind .desires{align-self:start;min-width:0;overflow-wrap:anywhere}.desires details{border-top:1px solid #38404e;padding:8px 0}.desires summary{cursor:pointer;font-weight:600}.desires summary:focus-visible{outline:2px solid #82cbbb;outline-offset:3px}.desires #chosenActivity{font-size:1.15rem;line-height:1.35;font-weight:650;margin:.4em 0}.desires #intendedStep{margin:0 0 .8em}.desires #intendedStep .quiet{display:block;font-size:.8rem}.desires #pastActivities{padding-inline-start:1.6rem;margin:.55em 0 0}.desires #pastActivities li+li{margin-top:.4em}.desires #activityDesires{max-height:18rem;overflow:auto}.desires .desire-row{grid-template-columns:minmax(5.4em,1.4fr) minmax(2em,1fr) 2.6em}
+#sceneInfluence{margin:12px 0}#sceneScores{width:100%;border-collapse:collapse;font-size:13px}#sceneScores caption{text-align:left;color:var(--quiet);padding:5px 0}#sceneScores th,#sceneScores td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums}#sceneScores th:first-child,#sceneScores td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}#sceneScores td:not(:first-child){white-space:nowrap}#sceneScores .rise{color:#86daca}#sceneScores .fall{color:#efb995}#workingThought{overflow-wrap:anywhere}
+.desk-imagery .visuals .retina-block{max-width:none;width:100%}#eyeImage{width:100%;height:auto;aspect-ratio:auto!important}#eyeSource{display:block;margin:5px 0}.visuals a{font-size:13px;margin-right:8px}#mindImage[data-exposure],#eyeImage[data-exposure]{image-rendering:auto}
+#imageScroll{overflow:auto;max-height:68vh;max-width:88vw}#nativeImage{width:auto!important;max-width:88vw!important}#imageDialog[data-exposure] img{image-rendering:auto}#imageDialog[data-actual] #nativeImage{max-width:none!important;max-height:none}#imageDialog button+button{margin-left:6px}</style></head><body><main>
+<header><h1>Cardinal’s brain</h1><a href="http://127.0.0.1:8085/#face" target="_top">Edit self-image and biography</a><span id="status" class="chip" role="status">Connecting to the resident…</span></header>
+<div class="bar"><div class="switches"><label>Show <select id="layer"><option value="both">Both networks</option><option value="fly">Fly neurons</option><option value="human">Human regions</option></select></label><label>Atlas <select id="atlasFilter"><option value="all">All human maps</option><option value="base">Desikan, deep nuclei and AAL3</option><option value="glasser">Glasser 360</option><option value="schaefer">Schaefer 1000</option></select></label><label><input id="links" type="checkbox" checked style="width:auto"> Connections</label></div><div class="switches"><button id="pause">Pause view</button><button id="reset">Reset view</button></div></div>
+<section id="anatomy" class="viz" aria-label="Interactive anatomical view"><canvas id="edges" aria-hidden="true"></canvas><canvas tabindex="0" id="points" aria-label="Brain anatomy. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom, and select a node to inspect it."></canvas>
+<div class="key"><div><span class="fly">● Fly</span> &nbsp; <span class="human">● Human</span> &nbsp; <span class="bridges">┄ Engineered links</span></div><label>Brightness <select id="signal"><option value="rates">Population activity</option><option value="spikes">Recent firing</option></select></label><span class="quiet">Drag to rotate · Scroll to zoom</span></div></section>
+<div class="metrics"><div><strong id="fly">—</strong><span>Fly neurons</span></div><div><strong id="human">—</strong><span>Human regional states</span></div><div><strong id="syn">—</strong><span>Measured fly synapses</span></div><div><strong id="ms">—</strong><span>Model update</span></div></div>
+<section id="imagination" class="card mind" aria-label="Resident perception, imagination and desires"><div class="visuals"><div class="retina-block"><label for="eyeImage">Minecraft eyesight</label><canvas id="eyeImage" width="24" height="16" style="aspect-ratio:3/2" aria-label="First-person optical scan from the resident's Minecraft eyes"></canvas><small id="eyeSource" class="quiet"></small><div><a id="fullEye" hidden target="_blank" rel="noopener">Open full eye view</a> <a id="eyeSignal" hidden download="cardinal-eye-firing.npz">Download eye recording</a></div></div><div class="dream-block"><label for="visualPath">Visual readout</label> <select id="visualPath" aria-label="Visual readout source"><option value="exposure">Reconstructed visual input</option><option value="intrinsic">Intrinsic neural imagery</option></select><canvas id="mindImage" width="24" height="16" aria-label="Direct spatial readout of the resident’s simulated visual neurons"></canvas></div></div><div><h2>Visual imagination</h2><strong id="mindSubject">Waiting for a picture</strong><p class="quiet tiny" id="mindSource"></p><form id="imagine"><textarea id="mindCue" rows="2" aria-label="Visual subject or description" title="Enter to imagine, Shift+Enter for another line" placeholder="A word, a scene, or a description in your own words…"></textarea><button>Suggest</button><button type="button" id="recallView">Recall eye scan</button><button type="button" id="resumeMind">Resume own thoughts</button></form><div id="signalTools" hidden><label>Readout <select id="mindReadout"><option value="rates">Neuron firing rates</option><option value="currents" selected>Integrated synaptic currents</option><option value="spikes">Recent spikes</option></select></label> <label id="stepLabel">Step <input id="mindTime" type="range" min="1" max="36" value="36" aria-label="Neural update"> <output id="mindFrame"></output></label></div><a id="fullDream" hidden target="_blank" rel="noopener">Open measured frame</a> <a id="dreamField" hidden target="_blank" rel="noopener" title="Absolute activity in each colour channel, from left to right.">View RGB channels</a> <a id="dreamSignal" hidden download="cardinal-visual-signal.npz">Download rates and currents</a><p id="mindNotice" role="status" class="quiet tiny"></p></div><div class="desires">
+<h2>Current activity plan</h2>
+<p id="chosenActivity" aria-live="polite">No activity chosen yet.</p>
+<p id="intendedStep" hidden><span class="quiet">Intended first step</span> <span id="firstStep"></span></p>
+<p id="planTiming" class="quiet tiny" hidden></p><p id="gameActivity" class="quiet" hidden></p>
+<p id="plannedSpeech" class="quiet" hidden></p><p id="sharedScene" class="quiet" hidden></p>
+<div id="sceneInfluence" hidden><p id="workingThought"></p><p id="focusSpeech" class="quiet" hidden></p>
+<table id="sceneScores"><caption>Change in activity estimates</caption><thead><tr><th scope="col">Activity</th><th scope="col">Thought</th><th scope="col">Image</th></tr></thead><tbody></tbody></table>
+<p class="quiet tiny" id="scenePhase"></p></div>
+<details id="activityHistory" open hidden><summary>Earlier ideas</summary><ul id="pastActivities"></ul></details>
+<details id="activityEstimates"><summary>Learned activity estimates</summary><div id="activityDesires"><p class="quiet tiny">Waiting for activity estimates.</p></div></details>
+<p class="quiet tiny" id="foodThought"></p></div></section>
+<section class="card" id="prediction"><h2>In-world learning</h2>
+<dl style="display:grid;grid-template-columns:max-content 1fr;gap:.35em 1em"><dt>Expected</dt><dd id="taskExpected">—</dd><dt>Observed</dt><dd id="taskObserved">—</dd><dt>Next action</dt><dd id="taskChoice">—</dd></dl>
+<p id="skillProgress" class="quiet tiny"></p><p id="gazeReceipt" class="quiet tiny"></p><p id="socialChoice" class="quiet tiny"></p>
+<label>Sociability <input id="outgoingLevel" type="range" min="0" max="100" step="1"> <output id="outgoingValue"></output></label>
+<details><summary>Placement lessons</summary><p>Use <code>!teach place setting</code> in the private world. Point at an anchor and say <code>!anchor</code>, then demonstrate the placements. Repeat at the next anchor and say <code>!done</code>. Point at an anchor in the new room and use <code>!practice 3 place setting</code>. Use <code>!find lantern</code> to search for a remembered block.</p>
+<button id="refreshSkills">List lessons</button> <select id="skillNames" aria-label="Saved lessons"></select> <button id="exportSkill">Export lesson</button> <button id="importSkill">Import lesson</button><input type="file" id="skillFile" accept=".json" hidden><p id="skillMessage" role="status"></p></details>
+<h3>Next eye scan</h3><p id="forecastScore" class="quiet tiny">Waiting for two consecutive eye scans.</p><figure id="forecastPair" hidden style="margin:0;max-width:270px"><img id="forecastImage" alt="Predicted view on the left and the following measured view on the right" style="display:block;width:100%;image-rendering:pixelated"><figcaption class="quiet tiny">Prediction (left) and next eye scan (right)</figcaption></figure></section>
+<div class="grid"><section class="card"><h2>Emotional state</h2><div id="moods"></div><h2>Spiking activity</h2><p id="spikeWindow"></p><p class="quiet tiny" id="spikeTotals"></p></section>
+<section class="card"><h2>Body and regulation</h2><div id="body"></div><p class="quiet tiny" id="tick"></p><h2>Language feedback</h2><p id="languageCounts"></p><p class="quiet tiny" id="languageChange"></p><h2>Imagined movement</h2><p id="possibilities"></p><p class="quiet tiny" id="motionOutcome"></p><p class="quiet tiny" id="association"></p></section>
+<section class="card"><h2>Inspect a node</h2><label for="lookup">FlyWire root ID</label><form id="search"><input id="lookup" type="text" inputmode="numeric" placeholder="Neuron ID"><button>Find</button></form><label for="parcel">Human region</label> <select id="parcel"><option value="">Choose a region</option></select><p id="inspect" aria-live="polite">Select a point in the view to inspect its incoming connections.</p></section></div>
+<p id="sources">Fly positions use recorded cell bodies or annotation anchors. Human points use atlas centroids. Each anatomy has its own spatial scale. Select a point to trace its strongest incoming connections. The cortical maps describe overlapping anatomy at different resolutions. <a href="https://zenodo.org/records/10676866">FlyWire v783</a> · <a href="https://enigma-toolbox.readthedocs.io/en/latest/pages/05.HCP/index.html">ENIGMA/HCP</a> · <a href="https://www.oxcns.org/software/aal3.html">AAL3</a> · <a href="https://www.fmrib.ox.ac.uk/datasets/brainmap+rsns/">Oxford functional maps</a> · <a href="https://doi.org/10.1038/nature18933">Glasser</a> · <a href="https://doi.org/10.1093/cercor/bhx179">Schaefer</a> · <a href="https://www.nature.com/articles/s41593-022-01186-3">PET maps</a></p></main>
+<dialog id="imageDialog"><button id="closeImage" type="button">Close image</button><button id="actualPixels" type="button" hidden>Actual pixels</button><figure><div id="imageScroll"><img id="nativeImage" alt=""></div><figcaption id="imageCaption"></figcaption></figure></dialog>
+<script>
+"use strict";
+function desktopSection(){document.documentElement.classList.toggle("desk-imagery",new URLSearchParams(location.search).has("desktop")&&location.hash==="#imagination")}
+desktopSection();window.addEventListener("hashchange",desktopSection);
+const $=id=>document.getElementById(id), cv=$("points"), ec=$("edges"), ecx=ec.getContext("2d"), fmt=n=>n.toLocaleString("en-US");
+let meta,xyz,pos,activity,latest,selected=-1,paused=false,theta=0,tilt=.13,zoom=1,drag=null,gl,renderer,drawQueued=false,inspection=0;
+const label=s=>s.replaceAll("_"," ").replace(/^./,x=>x.toUpperCase());
+function displayStatus(text,live=false){$("status").textContent=text;$("status").className=live?"chip live":"chip";}
+function scale(){return Math.min(cv.clientWidth/(both()?3.95:2.1),cv.clientHeight/1.95)*zoom}
+function both(){return $("layer").value==="both"}
+let viewLayer="both",humanRange=[0,0];
+function selectAtlas(){
+  viewLayer=$("layer").value;
+  const surface=meta.human_atlases.surface, last=meta.fly_cells+meta.human_regions;
+  const fine=last-surface.schaefer_fine, coarse=fine-surface.glasser_parcels;
+  const ranges={all:[meta.fly_cells,last],base:[meta.fly_cells,coarse],glasser:[coarse,fine],schaefer:[fine,last]};
+  humanRange=ranges[$("atlasFilter").value];
+  $("atlasFilter").disabled=viewLayer==="fly";
+  const parcel=$("parcel"),previous=parcel.value;
+  parcel.replaceChildren(new Option("Choose a region",""));
+  for(let i=humanRange[0];i<humanRange[1];i++)parcel.add(new Option(meta.human_labels[i-meta.fly_cells].join(" · "),i));
+  if(previous && Number(previous)>=humanRange[0] && Number(previous)<humanRange[1])parcel.value=previous;
+  redraw();
+}
+function allowed(i){return i<meta.fly_cells?viewLayer!=="human":viewLayer!=="fly"&&i>=humanRange[0]&&i<humanRange[1]}
+let transform;
+function camera(){transform={cy:Math.cos(theta),sy:Math.sin(theta),ct:Math.cos(tilt),st:Math.sin(tilt),s:scale(),both:both(),w:cv.clientWidth/2,h:cv.clientHeight/2}}
+function coords(i){const human=i>=meta.fly_cells,k=i*3,x=pos[k],y=pos[k+1],z=pos[k+2],t=transform;return [t.w+t.s*(t.cy*x+t.sy*z+(t.both?(human?1.02:-.92):0)),t.h-t.s*(t.ct*y+t.st*(t.sy*x-t.cy*z))]}
+function normalize(){
+  pos=new Float32Array(xyz.length);const cuts=[0,meta.fly_cells,xyz.length/3];
+  for(let t=0;t<2;t++){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+    for(let i=cuts[t];i<cuts[t+1];i++)for(let k=0;k<3;k++){const a=xyz[3*i+k];lo[k]=Math.min(lo[k],a);hi[k]=Math.max(hi[k],a)}
+    const s=1.7/Math.max(...hi.map((a,k)=>a-lo[k]));
+    for(let i=cuts[t];i<cuts[t+1];i++){const v=[0,1,2].map(k=>(xyz[3*i+k]-(lo[k]+hi[k])/2)*s);pos.set(t===0?[v[0],-v[1],v[2]]:[v[0],v[2],v[1]],i*3)}
+  }
+}
+function setupGL(){
+  gl=cv.getContext("webgl2",{alpha:true,antialias:false,premultipliedAlpha:false});
+  if(!gl)return;
+  const vs="#version 300 es\nin vec3 pt; in float rate; uniform vec2 canvas; uniform vec2 rot; uniform float sc; uniform float dpr; uniform int fly; uniform int layer; uniform int selected; uniform ivec2 hrange; out vec4 color; void main(){bool h=gl_VertexID>=fly;float c=cos(rot.x),s=sin(rot.x),u=cos(rot.y),v=sin(rot.y);float x=c*pt.x+s*pt.z+(layer==0?(h?1.02:-.92):0.);float y=u*pt.y+v*(s*pt.x-c*pt.z);gl_Position=vec4(2.*vec2(x,y)*sc/canvas,0.,1.);if((h&&(layer==1||gl_VertexID<hrange.x||gl_VertexID>=hrange.y))||(layer==2&&!h))gl_Position.x=4.;float a=clamp(sqrt(max(rate,0.)),0.,1.);bool sel=gl_VertexID==selected;gl_PointSize=dpr*(sel?10.:h?3.5+a*3.:1.+a*2.4);vec3 base=h?vec3(1.,.62,.4):vec3(.37,.80,.72);color=sel?vec4(1.):vec4(mix(base,vec3(1.),a*.78),h?.9:.12+.82*a);}";
+  const fs="#version 300 es\nprecision mediump float;in vec4 color;out vec4 pixel;void main(){if(length(gl_PointCoord-.5)>.5)discard;pixel=color;}";
+  const p=gl.createProgram();
+  for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+  function buffer(name,data,n,usage){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,usage);const j=gl.getAttribLocation(p,name);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,n,gl.FLOAT,false,0,0);return b}
+  buffer("pt",pos,3,gl.STATIC_DRAW);const rates=buffer("rate",activity,1,gl.DYNAMIC_DRAW);
+  const un=k=>gl.getUniformLocation(p,k);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  renderer={upload(){gl.bindBuffer(gl.ARRAY_BUFFER,rates);gl.bufferSubData(gl.ARRAY_BUFFER,0,activity)},draw(dpr){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(un("canvas"),cv.clientWidth,cv.clientHeight);gl.uniform2f(un("rot"),theta,tilt);gl.uniform1f(un("sc"),scale());gl.uniform1f(un("dpr"),dpr);gl.uniform1i(un("fly"),meta.fly_cells);gl.uniform1i(un("selected"),selected);gl.uniform2i(un("hrange"),...humanRange);gl.uniform1i(un("layer"),["both","fly","human"].indexOf($("layer").value));gl.drawArrays(gl.POINTS,0,activity.length)}};
+}
+function line(i,j,colour,dash=false){if(!allowed(i)||!allowed(j))return;const a=coords(i),b=coords(j);ecx.strokeStyle=colour;ecx.setLineDash(dash?[3,4]:[]);ecx.beginPath();ecx.moveTo(...a);ecx.lineTo(...b);ecx.stroke()}
+function paint(){
+  drawQueued=false;if(!pos)return;camera();const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(window.devicePixelRatio||1,2);
+  for(const c of [cv,ec]){if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}}
+  ecx.setTransform(d,0,0,d,0,0);ecx.clearRect(0,0,w,h);
+  if($("links").checked){for(const e of meta.displayEdges)line(meta.fly_cells+e[0],meta.fly_cells+e[1],"#d896643e");for(const e of meta.bridge_examples)line(e[0],meta.fly_cells+e[1],"#ba86d12e",true);if(selectedData)for(const source of selectedData.inputs){const colour=source.engineered?"#dfa9f3":selected<meta.fly_cells?"#a1efe3":"#ffbf95";line(source.index,selected,colour,source.engineered)}}
+  if(renderer)renderer.draw(d);
+  else{const ctx=cv.getContext("2d");ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);for(let i=0;i<activity.length;i++)if(allowed(i)){const [x,y]=coords(i),hu=i>=meta.fly_cells;ctx.fillStyle=hu?"#ffae7b":"#80dcce";ctx.globalAlpha=hu?.9:.12+.85*Math.sqrt(activity[i]);const b=hu?3:1.1;ctx.fillRect(x,y,b,b)}ctx.globalAlpha=1}
+  if(selected>=0&&allowed(selected)){const [x,y]=coords(selected);ecx.strokeStyle="#fff";ecx.setLineDash([]);ecx.beginPath();ecx.arc(x,y,8,0,2*Math.PI);ecx.stroke()}
+}
+function redraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(paint)}}
+function meters(id,values){const host=$(id);for(const [k,v] of Object.entries(values)){
+  let row=host.querySelector('[data-key="'+k+'"]');if(!row){row=document.createElement("div");row.className="row";row.dataset.key=k;const name=document.createElement("span"),meter=document.createElement("meter"),out=document.createElement("output");name.textContent=label(k);meter.className="track";meter.min=["valence","affiliation","exploration"].includes(k)?-1:0;meter.max=1;row.append(name,meter,out);host.append(row)}
+  row.children[1].value=v;row.children[2].textContent=v.toFixed(2)}}
+function detail(data){
+  const host=$("inspect"),title=document.createElement("strong");
+  title.textContent=data.kind+" · "+data.name;host.replaceChildren(title);
+  const sample=latest?.node?.index===data.index?latest.node:data.spike_state;
+  const val=sample?.rate??data.rate;
+  host.append(document.createElement("br"),"Activity "+val.toFixed(4)+" · "+fmt(data.incoming)+" incoming links");
+  if(sample)host.append(document.createElement("br"),"Membrane "+sample.membrane.toFixed(3)+" · Filtered firing "+sample.filtered_firing.toFixed(3)+" · "+sample.spikes+" spikes in "+sample.window_ms+" ms");
+  if(data.inputs.length){
+    host.append(document.createElement("br"),"Strongest inputs ");
+    for(const [i,source] of data.inputs.entries()){
+      const a=document.createElement("a");a.href="#inspect";a.textContent=source.name;
+      a.title=(source.engineered?"Engineered link":"Input")+" · weight "+source.weight;
+      a.onclick=e=>{e.preventDefault();inspect("index="+source.index)};
+      host.append(...(i?[", ",a]:[a]));
+    }
+  }
+  if(data.receptors){
+    const strongest=Object.entries(data.receptors).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2);
+    host.append(document.createElement("br"),data.receptor_source+" · "+strongest.map(([k,v])=>k+" "+(v>=0?"+":"")+v.toFixed(2)).join(", ")+" SD");
+  }
+  host.append(document.createElement("br"),"Position ("+data.coordinate.map(x=>x.toFixed(1)).join(", ")+") "+data.unit)
+}
+let selectedData=null;
+async function inspect(q){const n=++inspection;try{const r=await fetch("/brain/cell?"+q);const j=await r.json();if(n!==inspection)return;if(!r.ok)throw Error(j.error);selected=j.index;selectedData=j;detail(j);redraw()}catch(e){if(n===inspection)$("inspect").textContent=e.message}}
+function showLanguageFeedback(counts={},last={},heard={}){
+  const labels={heard:"Heard",speech:"Spoken",intention:"Intentions"};
+  $("languageCounts").textContent=Object.entries(labels).map(([key,label])=>label+" "+fmt(counts[key]||0)).join(" · ");
+  const sources={heard:"heard message",speech:"spoken reply",intention:"motor intention"};
+  $("languageChange").textContent=last.source
+    ? "Latest "+sources[last.source]+" changed a regulation value by up to "+last.peak_readout_change.toFixed(4)+"."
+    : "Waiting for a language event.";
+  if(heard.input){
+    const scores=Object.entries(heard.input).map(([label,score])=>label+" "+score.toFixed(2)).join(" · ");
+    $("languageChange").textContent+=" Last heard input · "+scores+". Simulated anger on hearing "+heard.anger_before.toFixed(3)+" → "+heard.anger_after.toFixed(3)+".";
+  }
+}
+function showActivityChoices(data){
+  // Entries are appended as ideas are chosen. Game ticks can reset between saved visits.
+  const gameHistory=(data.activity_proposals||[]).filter(row=>typeof row?.activity==="string"&&row.activity.trim()).slice(-8);
+  const dream=data.open_imagination, locked=dream?.controller_focus;
+  const gameChoice=locked?gameHistory.findLast(row=>row.scene_id===dream.id):gameHistory.at(-1);
+  const plan=data.resident_plan;
+  const recent=plan?(plan.activity?plan:null):gameChoice;
+  const history=plan?(plan.history||[]).filter(row=>row?.activity && row.revision!==plan.revision).slice(-8):gameHistory;
+  const planning=data.focus_planning?.episode===dream?.id?data.focus_planning?.state:null;
+  const forFocus=!plan&&locked&&!recent;
+  const progress={queued:"Activity decision queued.",choosing:"Choosing an activity.",retrying:"Retrying the activity decision."};
+  const current=plan?(recent?.activity||"Considering an activity…"):forFocus?(progress[planning]||"Waiting for a decision about this thought."):recent?.activity||"No activity chosen yet.";
+  if($("chosenActivity").textContent!==current)$("chosenActivity").textContent=current;
+  const step=!forFocus&&typeof recent?.first_step==="string"?recent.first_step.trim():"";
+  $("firstStep").textContent=step;
+  $("intendedStep").hidden=!step;
+  const timing=$("planTiming");
+  timing.hidden=!plan;
+  if(plan){
+    const details=[];
+    if(Number.isFinite(plan.decided_at)&&plan.decided_at>0)details.push("Chosen "+new Date(plan.decided_at*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}));
+    if(plan.source==="resident model")details.push("Resident model · neural step "+fmt(plan.step));
+    else if(plan.source==="neural selection")details.push("Neural selection · step "+fmt(plan.step));
+    if(plan.state==="considering")details.push("Considering the next step");
+    else if(plan.state==="retrying")details.push("Retrying the decision");
+    else if(Number.isFinite(plan.next_in_seconds))details.push("Next review in "+Math.max(0,Math.ceil(plan.next_in_seconds))+" s");
+    if(locked&&recent&&recent.scene_id!==dream.id)details.push("New held thought awaiting review");
+    timing.textContent=details.join(" · ");
+  }
+  $("gameActivity").hidden=!(plan&&data.connected&&gameChoice);
+  $("gameActivity").textContent=plan&&data.connected&&gameChoice?"Minecraft activity · "+gameChoice.activity:"";
+  const utterance=data.planned_speech, encounter=data.shared_scene;
+  $("plannedSpeech").hidden=!utterance?.listener||(locked&&utterance.episode!==dream.id);
+  if(utterance?.listener){
+    const stage=utterance.state==="delivered"?"Delivered in Minecraft":utterance.state==="queued"?"Waiting for Minecraft delivery":utterance.state;
+    const topic=utterance.topic?" · "+utterance.topic:"";
+    const delivered=utterance.state==="delivered"&&utterance.words?" · “"+utterance.words+"”":"";
+    $("plannedSpeech").textContent=`Conversation with ${utterance.listener} · ${stage}`+topic+delivered;
+  }else $("plannedSpeech").textContent="";
+  $("sharedScene").hidden=!encounter?.id;
+  let proximity=encounter?.phase?` · ${encounter.phase} (${encounter.distance} blocks)`:"";
+  if(encounter?.simulated_contact>0)proximity+=` · simulated touch ${Math.round(100*encounter.simulated_contact)}% (${encounter.sites.join(", ")})`;
+  $("sharedScene").textContent=encounter?.id?`Shared scene with ${encounter.listener} · ${encounter.state} · ${encounter.activity}${proximity}`:"";
+  const earlier=[];
+  for(const row of history.filter(row=>row!==recent).reverse()){
+    const last=earlier.at(-1);
+    if(last && last.scene===row.scene_id && last.activity===row.activity)last.count++;
+    else earlier.push({scene:row.scene_id,activity:row.activity,count:1});
+  }
+  $("activityHistory").hidden=!earlier.length;
+  const list=$("pastActivities");
+  list.replaceChildren(...earlier.map(row=>{
+    const item=document.createElement("li");
+    item.textContent=row.activity+(row.count>1?` (considered ${row.count} times)`:"");
+    return item;
+  }));
+  const estimates=data.activity_estimates??data.activity_desires??[];
+  const scene=dream?.scene_attention;
+  const signed=value=>(value>0?"+":"")+Number((100*value).toFixed(1))+" pp";
+  const influence=$("sceneInfluence");
+  influence.hidden=!scene?.episode;
+  if(scene?.episode){
+    const thought=scene.paths?.thought?.recalled;
+    $("workingThought").hidden=!thought;
+    const needs=Object.entries(dream?.felt_needs||{}).filter(([,v])=>v>=.05).map(([k,v])=>(k==="sexual_desire"?"general sexual desire":k.replaceAll("_"," "))+" "+Math.round(100*v)+"%");
+    $("workingThought").textContent=thought?[locked?"Held thought":"Working thought",thought,...needs,dream?.drink_receipt?"Drink confirmed":""].filter(Boolean).join(" · "):"";
+    const speech=dream?.id!=null&&data.focus_speech?.episode===dream.id&&Array.isArray(data.focus_speech.inputs)?data.focus_speech:null;
+    const receipt=$("focusSpeech");
+    receipt.hidden=!speech;
+    if(speech){
+      const bond=speech.motivation??{};
+      const toward=Number.isFinite(bond.physical_attraction)?" · Attraction toward "+speech.speaker+" "+Math.round(bond.physical_attraction*100)+"%":"";
+      const said=speech.words?" Reply: “"+speech.words+"”":"";
+      receipt.textContent="Context sent for the reply to "+speech.speaker+": "+speech.inputs.join(", ")+toward+"."+said;
+    }
+    const scores=$("sceneScores"), shifts=scene.shifts??[];
+    scores.hidden=!shifts.length;
+    scores.tBodies[0].replaceChildren(...shifts.map(shift=>{
+      const row=document.createElement("tr");
+      row.insertCell().textContent=shift.activity;
+      for(const field of ["thought_delta","image_delta"]){
+        const value=shift[field]??0,cell=row.insertCell();
+        cell.textContent=field==="image_delta"&&scene.phase==="thought"?"…":signed(value);
+        cell.className=value>0?"rise":value<0?"fall":"";
+      }
+      return row;
+    }));
+    const choseHere=recent?.scene_id===scene.episode;
+    const usedImage=recent?.scene_routes?.includes("image");
+    const choice=choseHere ? (usedImage ? "The choice above followed the image feedback." :
+      recent.scene_routes ? "The choice above used the thought. The image can change the next choice." :
+      "The choice above followed this episode.") : "Waiting for a choice about this image.";
+    $("scenePhase").textContent=(shifts.length?"Values are percentage points. ":"No measurable shift yet. ")+
+      (scene.phase==="thought"?"The image is still forming."+(choseHere?" The choice above used the thought.":""):choice);
+  }
+  const ranks=$("activityDesires");
+  ranks.replaceChildren();
+  for(const row of estimates){
+    const block=document.createElement("div");block.className="desire-row";
+    const name=document.createElement("span");name.textContent=row.activity;
+    const bar=document.createElement("meter");bar.max=1;bar.value=row.share;bar.setAttribute("aria-label",row.activity);
+    const pct=document.createElement("span");pct.textContent=Math.round(100*row.share)+"%";
+    if(Number.isFinite(row.scene_delta)){
+      bar.title="Starting estimate "+Number((100*row.baseline_share).toFixed(1))+"%. Thought "+signed(row.thought_delta??0)+". Image "+signed(row.image_delta??0)+".";
+      bar.setAttribute("aria-valuetext",pct.textContent+", "+signed(row.scene_delta)+" from imagery");
+    }
+    block.append(name,bar,pct);ranks.append(block);
+  }
+  if(!estimates.length)ranks.textContent="Waiting for activity estimates.";
+}
+
+async function poll(){
+  try{
+    if(paused)return;
+    const res=await fetch("/brain/activity?signal="+$("signal").value+(selected>=0?"&node="+selected:""),{cache:"no-store"});
+    if(!res.ok)throw Error("Controller unavailable");
+    const b=await res.arrayBuffer(),n=new DataView(b).getUint32(0,true);
+    latest=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
+    const data=new Float32Array(b.slice(4+n));
+    if(data.length!==pos.length/3)throw Error("Atlas and activity counts differ");
+    activity=data;renderer?.upload();
+    meters("moods",latest.emotions);
+    meters("body",{sharp_injury:latest.pathways.fast_injury.input,soreness:latest.pathways.soreness.input,...Object.fromEntries(["valence","arousal","affiliation","exploration","nociception","irritability"].map(k=>[k,latest.regulation[k]]))});
+    $("ms").textContent=latest.update_ms.toFixed(1)+" ms";
+    $("tick").textContent=(latest.connected?"Game tick "+fmt(latest.tick||0)+" · ":"")+fmt(latest.steps)+" model updates";
+    showLanguageFeedback(latest.language_counts,latest.last_language,latest.last_heard);
+    const spikes=latest.spiking;
+    if(spikes){
+      $("spikeWindow").textContent=fmt(spikes.fly_firing)+" fly neurons and "+fmt(spikes.human_firing)+" human parcels fired in the last "+spikes.window_ms+" ms.";
+      $("spikeTotals").textContent=fmt(spikes.total_fly)+" fly spikes · "+fmt(spikes.total_human)+" regional spikes since initialization. All "+fmt(spikes.nodes)+" units update through snnTorch.";
+      if(latest.human_microcircuit){const h=latest.human_microcircuit;
+        $("spikeWindow").textContent+=" H01 temporal cortex: "+fmt(h.firing)+" firing of "+fmt(h.neurons)+" cells.";
+        $("spikeTotals").textContent+=" H01: "+fmt(h.contacts)+" synaptic contacts and "+fmt(h.total_spikes)+" spikes.";
+        if(latest.executive)$("spikeTotals").textContent+=" Chosen movement: "+latest.executive.choice+".";
+      }
+    }
+    const imagination=latest.imagination||{};
+    const work=latest.fieldwork||{}, gesture=latest.pointing||{}, social=latest.initiative||{};
+    for(const [id,field] of [["taskExpected","expected"],["taskObserved","observed"],["taskChoice","choice"]])
+        $(id).textContent=latest.connected ? work[field]||"—" : "Disconnected";
+    $("skillProgress").textContent=work.practice ? work.practice.name+" · "+work.practice.confirmed+" / "+work.practice.total+" placements confirmed · "+work.practice.state : work.lesson ? work.lesson+" · "+work.demonstrations+" witnessed placements" : "";
+    $("gazeReceipt").textContent=gesture.speaker ? "Pointed by "+gesture.speaker+" · head aligned "+(gesture.orient_ms==null?"pending":gesture.orient_ms+" ms")+" · first words "+(gesture.first_words_ms==null?"pending":gesture.first_words_ms+" ms")+" · reply delivered "+(gesture.speech_ms==null?"pending":gesture.speech_ms+" ms") : "";
+    $("socialChoice").textContent=social.sociability==null?"":"Spontaneous speech · "+social.state+(social.listener?" with "+social.listener:"")+(latest.social_motion?" · movement "+latest.social_motion.choice:"");
+    if(social.sociability!=null && document.activeElement!==$("outgoingLevel")){
+        $("outgoingLevel").value=Math.round(social.sociability*100);$("outgoingValue").textContent=$("outgoingLevel").value+"%";
+    }
+    const food=imagination.food;
+    const goal=food&&food.goal;
+    const item=goal?goal.item:"";
+    $("foodThought").textContent=goal
+      ? item.replaceAll("_"," ")+" · "+goal.source+" · "+goal.steps.join(" → ")+". Expected relief "+goal.expected_food_points+" food points. Prior meals "+goal.witnessed_meals+"."
+      : food ? (food.food_level>=20?"Full. No food sought.":"No food goal currently outweighs resting.") : "Waiting for body readings.";
+    const tile=$("mindImage");
+    const dream=latest.open_imagination||{};
+    const imaginationAvailable=latest.imagination_available!==false;
+    $("imagine").querySelector("button").disabled=$("resumeMind").disabled=!imaginationAvailable;
+    const forecast=dream.next_view;
+    $("forecastPair").hidden=!(latest.connected&&forecast);
+    if(latest.connected&&forecast){
+      $("forecastScore").textContent="Issued at tick "+forecast.issued_tick+" · observed at "+forecast.observed_tick+
+        " · mean pixel error "+(255*forecast.prediction_mae).toFixed(1)+"/255 · repeating the last view "+(255*forecast.persistence_mae).toFixed(1)+"/255.";
+      if(forecast.changed_pixels!==undefined){
+        const score=$("forecastScore");
+        score.append(" "+forecast.changed_pixels+" pixels changed after accounting for head rotation.");
+        if(forecast.foreground_mae!==undefined)score.append(" Motion forecast error "+(255*forecast.foreground_mae).toFixed(1)+"/255.");
+        const link=document.createElement("a");
+        link.href="/brain/next-view.png?source=foreground&observed_tick="+forecast.observed_tick;
+        link.textContent="Compare the motion forecast with the next eye scan";
+        link.target="_blank";score.append(" ",link);
+      }
+      const path="/brain/next-view.png?source=pair&observed_tick="+forecast.observed_tick;
+      if($("forecastImage").getAttribute("src")!==path)$("forecastImage").src=path;
+    }else $("forecastScore").textContent="Waiting for two consecutive eye scans.";
+    const switching=wantedDream==="pending"||(wantedDream&&(!dream.id||dream.id<wantedDream));
+    const currentDream=Boolean(dream.id)&&!switching;
+    if(currentDream)wantedDream=null;
+    const full=$("fullDream");full.hidden=!(currentDream&&dream.status==="Ready");
+    const signalLink=$("dreamSignal"),fieldLink=$("dreamField");signalLink.hidden=fieldLink.hidden=full.hidden;
+    $("signalTools").hidden=full.hidden;
+    if(!full.hidden){signalLink.href="/brain/daydream-signal.npz?id="+dream.id;fieldLink.href="/brain/daydream-field.png?id="+dream.id;}
+    if(!switching){$("mindSubject").textContent=imaginationAvailable?"Waiting for neural activity":"Imagination unavailable";$("mindSource").textContent="";}
+    if(currentDream){
+      $("mindSubject").textContent=dream.subject;
+      const parts=[dream.origin, dream.status, dream.width+" × "+dream.height+" pixels from "+fmt(dream.signal_cells)+" recorded rates"];
+      if(dream.measured_updates)parts.push(dream.free_updates+" of "+dream.measured_updates+" updates without a cue or camera input");
+      if(Number.isFinite(dream.ready_ms))parts.push((dream.ready_ms/1000).toFixed(2)+" s to form this image");
+      if(dream.associations?.length)parts.push("Cue associations · "+dream.associations.map(x=>x.name).join(", "));
+        if(dream.visual_readback)parts.push(dream.visual_readback.description);
+      if(dream.matching_channels!==undefined)parts.push("Current replay matched "+fmt(dream.matching_channels)+" of "+fmt(dream.image_channels||dream.signal_cells)+" image channels");
+      if(dream.error)parts.push(dream.error);
+      $("mindSource").textContent=parts.join(" · ");
+    }
+    const intrinsic=$("visualPath").value==="intrinsic";
+    const hd=dream.sensory_readout, external=!intrinsic;
+    const hdReady=currentDream&&hd?.stamp===dream.id&&dream.sensory_status==="Ready";
+    const hdUrl=external&&hdReady?"/brain/visual-exposure.png?kind=imagination&id="+dream.id:"";
+    if(external){
+      $("signalTools").hidden=true;fieldLink.hidden=true;
+      full.hidden=signalLink.hidden=!hdReady;
+      const timing=Number.isFinite(dream.sensory_ready_ms)?" · "+(dream.sensory_ready_ms/1000).toFixed(2)+" s":"";
+      if(currentDream)$("mindSource").textContent=[dream.origin,dream.sensory_source&&"Input from "+dream.sensory_source,dream.sensory_status||"Waiting for a measured visual input",hdReady?hd.width+" × "+hd.height+" decoded from "+fmt(hd.measured_cells)+" optic cells across "+hd.sample_count+" samples"+timing:"",hdReady?dream.visual_readback?.description:"",dream.sensory_error].filter(Boolean).join(" · ");
+      if(hdReady){
+        full.href=hdUrl;
+        signalLink.href="/brain/visual-exposure.npz?kind=imagination&id="+dream.id;
+      }
+    }else if(currentDream){
+      $("mindSource").textContent=[dream.origin,dream.status,dream.width+" × "+dream.height+" formed by the recurrent visual circuit",dream.free_updates+" free updates",dream.intrinsic_readback?.description,dream.error].filter(Boolean).join(" · ");
+    }
+    showActivityChoices(latest);
+    if(!currentDream||(external&&!hdUrl))clearExposure(tile);
+    const eye=latest.connected?dream.resident_eye:null, eyeTile=$("eyeImage");
+    const eyeUrl=eye?"/brain/visual-exposure.png?kind=eye&id="+eye.stamp+"&session="+encodeURIComponent(eye.session):"";
+    $("fullEye").hidden=$("eyeSignal").hidden=!eye;
+    $("recallView").disabled=!imaginationAvailable||!latest.connected;
+    $("eyeSource").textContent=eye?[eye.width+" × "+eye.height,"Decoded from visual neurons",eye.source==="multiplayer chunk renderer"?"Live server terrain"+(eye.asset_version?" · Java "+eye.asset_version+" textures":""):"",eye.interpretation?.description].filter(Boolean).join(" · "):latest.connected?"Waiting for a fresh first-person exposure to pass through the visual circuit.":"Minecraft offline · no eye input";
+    if(eye){$("fullEye").href=eyeUrl;$("eyeSignal").href=eyeUrl.replace("visual-exposure.png","visual-exposure.npz");}
+    if(!eye)clearExposure(eyeTile);
+    const images=await Promise.allSettled([hdUrl?paintExposure(tile,hdUrl,dream.id):intrinsic&&currentDream?paintDream(tile,dream):null,
+      eye?paintExposure(eyeTile,eyeUrl,eye.stamp):null]);
+    if(images[0].status==="rejected"&&!switching){clearExposure(tile);$("mindSource").textContent+=" · Retrying the measured image.";}
+    if(images[1].status==="rejected"){clearExposure(eyeTile);$("eyeSource").textContent="Retrying the current Minecraft eye frame.";}
+    $("possibilities").textContent=(imagination.alternatives||[]).map(row=>row.action+" "+row.distance_blocks.toFixed(2)+" blocks").join(" · ")||"Waiting for movement forecasts.";
+    const outcome=imagination.last_observation;
+    const connection=latest.prospective;
+    $("association").textContent=connection?"The planner considered "+connection.choice+" while recalling "+connection.recalled_fragments.map(s=>"“"+s+"”").join(" and ")+".":"";
+    $("motionOutcome").textContent=outcome
+      ? "Over "+outcome.seconds.toFixed(1)+" s, "+outcome.action+" predicted "+outcome.predicted_blocks.toFixed(2)+" blocks. Measured "+outcome.actual_blocks.toFixed(2)+". Surprise spikes "+fmt(imagination.surprise_spikes)+"."
+      :"";
+    displayStatus(latest.connected?"● Live in Minecraft":"● Brain online · Minecraft offline",true);
+    if(selectedData)detail(selectedData);
+    redraw();
+  }catch(e){
+    clearExposure($("eyeImage"));clearExposure($("mindImage"));
+    for(const id of ["fullEye","eyeSignal","fullDream","dreamSignal","dreamField"])$(id).hidden=true;
+    $("recallView").disabled=true;
+    $("eyeSource").textContent="Waiting for the controller";
+    $("mindSource").textContent="Waiting for the controller";
+    displayStatus(e.message)
+  }
+  finally{setTimeout(poll,1200)}
+}
+function clearExposure(tile){
+  tile.dataset.wanted="";
+  tile.getContext("2d").clearRect(0,0,tile.width,tile.height);
+  for(const field of ["exposure","dream","frame","tick"])delete tile.dataset[field];
+}
+async function paintExposure(tile,url,id){
+  tile.dataset.wanted=url;
+  if(tile.dataset.exposure===url)return;
+  const response=await fetch(url,{cache:"no-store"});
+  if(response.status!==200){if(tile.dataset.wanted===url)clearExposure(tile);return;}
+  const image=await createImageBitmap(await response.blob());
+  if(tile.dataset.wanted===url && (tile.id!=="mindImage" || wantedDream!=="pending"&&(!wantedDream||id>=wantedDream))){
+    tile.width=image.width;tile.height=image.height;tile.getContext("2d").drawImage(image,0,0);
+    tile.dataset.exposure=url;tile.dataset.tick=String(id);tile.dataset.frame=url;
+    if(tile.id==="mindImage")tile.dataset.dream=String(id);
+  }
+  image.close();
+}
+async function paintDream(tile,dream){
+  if(tile.dataset.exposure)clearExposure(tile);
+  const key=String(dream.id);
+  if(!dream.image_step||!["composite-rate-sheet-v1","optic-denoising-v2"].includes(dream.engine)){
+    tile.getContext("2d").clearRect(0,0,tile.width,tile.height);
+    delete tile.dataset.frame;delete tile.dataset.tick;delete tile.dataset.dream;return;
+  }
+  const timeline=$("mindTime"),ready=dream.status==="Ready";
+  if(timeline.dataset.job!==key){timeline.dataset.job=key;timeline.max=dream.total_updates;timeline.value=dream.total_updates;}
+  const source=ready?$("mindReadout").value:"rates";
+  const step=source==="spikes"?dream.total_updates:ready?Number(timeline.value):dream.image_step;
+  timeline.disabled=source==="spikes";$("mindFrame").textContent=step+" / "+dream.total_updates;
+  const url="/brain/daydream.png?id="+key+"&source="+source+(source==="spikes"?"":"&step="+step);
+  $("fullDream").href=url;
+  tile.dataset.wanted=url;
+  if(tile.dataset.frame===url)return;
+  const response=await fetch(url,{cache:"no-store"});
+  if(response.status!==200)return;
+  const bitmap=await createImageBitmap(await response.blob());
+  if(tile.dataset.wanted===url&&latest.open_imagination?.id===dream.id&&wantedDream!=="pending"&&(!wantedDream||dream.id>=wantedDream)){
+    tile.width=bitmap.width;tile.height=bitmap.height;tile.getContext("2d").drawImage(bitmap,0,0);
+    tile.dataset.dream=key;tile.dataset.frame=url;tile.dataset.tick=String(dream.signal_tick);
+  }
+  bitmap.close();
+}
+
+let dialogFrame=null,dialogRevision=0;
+for(const [id,capture] of [["fullEye","Minecraft scene reconstructed from the resident’s measured eye pathway"],["fullDream","Recorded visual population at the selected update"],["dreamField","Red, green and blue population rates at the final update, in spatial order."]]){
+  $(id).onclick=async e=>{
+    e.preventDefault();
+    const revision=++dialogRevision,link=$(id).href,dialog=$("imageDialog");
+    const canvas=id==="fullEye"?$("eyeImage"):id==="fullDream"?$("mindImage"):null;
+    const exposure=Boolean(canvas?.dataset.exposure);
+    const size=exposure?" · "+canvas.width+" × "+canvas.height:"";
+    dialog.toggleAttribute("data-exposure",exposure);dialog.removeAttribute("data-actual");
+    $("actualPixels").hidden=!exposure;$("actualPixels").textContent="Actual pixels";
+    let src=link;
+    if(exposure){
+      // Freeze the measured frame already on screen; the live eye may advance mid-click.
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if(revision!==dialogRevision || !blob)return;
+      src=dialogFrame=URL.createObjectURL(blob);
+    }
+    $("nativeImage").alt=capture;$("nativeImage").src=src;
+    $("imageCaption").textContent=capture+size;
+    dialog.showModal();
+  };
+}
+$("actualPixels").onclick=()=>{const actual=$("imageDialog").toggleAttribute("data-actual");$("actualPixels").textContent=actual?"Fit to window":"Actual pixels"};
+$("closeImage").onclick=()=>$("imageDialog").close();
+$("imageDialog").onclose=()=>{++dialogRevision;if(dialogFrame)URL.revokeObjectURL(dialogFrame);dialogFrame=null;$("nativeImage").removeAttribute("src")};
+
+let wantedDream=null,submitSequence=0;
+function selectReadout(){if(latest?.open_imagination?.id)paintDream($("mindImage"),latest.open_imagination).catch(e=>displayStatus(e.message))}
+$("mindReadout").onchange=selectReadout;$("mindTime").oninput=selectReadout;
+$("visualPath").onchange=()=>{
+  const tile=$("mindImage");
+  tile.dataset.wanted="";
+  delete tile.dataset.frame;delete tile.dataset.exposure;delete tile.dataset.dream;
+  tile.getContext("2d").clearRect(0,0,tile.width,tile.height);
+};
+async function suggestPicture(subject,recall_view=false){
+  const sequence=++submitSequence;wantedDream=null;
+  if(subject||recall_view){
+    wantedDream="pending";clearExposure($("mindImage"));
+    $("fullDream").hidden=$("dreamSignal").hidden=$("dreamField").hidden=$("signalTools").hidden=true;
+    $("mindSubject").textContent=subject||"Remembered view";$("mindSource").textContent="Waiting for neural activity";
+  }
+  try{
+    const r=await fetch("/brain/imagine",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject,recall_view})});
+    const msg=await r.json();if(sequence!==submitSequence)return;wantedDream=msg.request||null;
+    $("mindNotice").textContent=r.ok?(msg.subject?(recall_view?"Recalling the last measured view.":"Holding this suggestion until you replace or release it."):"Autonomous imagery resumed."):msg.error;
+  }catch(error){if(sequence===submitSequence){wantedDream=null;$("mindNotice").textContent=error.message}}
+}
+$("imagine").onsubmit=e=>{e.preventDefault();const s=$("mindCue").value.trim();if(s&&latest?.imagination_available!==false)suggestPicture(s)};
+$("resumeMind").onclick=()=>suggestPicture("");
+$("mindCue").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("imagine").requestSubmit()}};
+$("recallView").onclick=()=>suggestPicture("",true);
+$("search").onsubmit=e=>{e.preventDefault();inspect("root="+encodeURIComponent($("lookup").value.trim()))};$("parcel").onchange=e=>{if(e.target.value)inspect("index="+e.target.value)};$("layer").onchange=selectAtlas;$("atlasFilter").onchange=selectAtlas;$("links").onchange=redraw;
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume view":"Pause view";if(paused)displayStatus("View paused")};$("reset").onclick=()=>{theta=0;tilt=.13;zoom=1;redraw()};
+cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,tx:theta,ty:tilt};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){theta=drag.tx+(e.clientX-drag.x)*.008;tilt=Math.max(-1.5,Math.min(1.5,drag.ty-(e.clientY-drag.y)*.008));redraw()}};
+cv.onpointerup=e=>{if(drag&&pos&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,dist=100;for(let i=0;i<activity.length;i++)if(allowed(i)){const p=coords(i),delta=(p[0]-x)**2+(p[1]-y)**2;if(delta<dist){dist=delta;best=i}}if(best>=0)inspect("index="+best)}drag=null};cv.onpointercancel=()=>{drag=null};cv.onwheel=e=>{e.preventDefault();zoom=Math.min(5,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)));redraw()};cv.onkeydown=e=>{const map={ArrowLeft:()=>theta-=.12,ArrowRight:()=>theta+=.12,ArrowUp:()=>tilt-=.1,ArrowDown:()=>tilt+=.1,"+":()=>zoom=Math.min(5,zoom*1.1),"-":()=>zoom=Math.max(.5,zoom/1.1)};if(map[e.key]){e.preventDefault();map[e.key]();redraw()}};
+async function init(){const [m,g]=await Promise.all([fetch("/brain/atlas"),fetch("/brain/coordinates")]);if(!m.ok||!g.ok)throw Error("Brain anatomy unavailable");meta=await m.json();xyz=new Float32Array(await g.arrayBuffer());if(xyz.length!==(meta.fly_cells+meta.human_regions)*3)throw Error("Incomplete anatomy");normalize();activity=new Float32Array(xyz.length/3);meta.displayEdges=meta.human_edges.sort((a,b)=>b[2]-a[2]).slice(0,150);selectAtlas();$("fly").textContent=fmt(meta.fly_cells);$("human").textContent=fmt(meta.human_regions);$("syn").textContent=fmt(meta.fly_synapses);setupGL();new ResizeObserver(redraw).observe(cv);redraw();poll()}
+async function lessonAction(body){
+    const response=await fetch("/brain/lesson",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const result=await response.json();if(!response.ok)throw Error(result.error||"Lesson request failed.");return result;
+}
+async function refreshLessons(){
+    const {names}=await lessonAction({action:"list"});$("skillNames").replaceChildren(...names.map(name=>new Option(name,name)));
+    $("skillMessage").textContent=names.length?names.length+" saved":"No lessons saved";
+}
+function skillError(error){$("skillMessage").textContent=error.message;}
+$("outgoingLevel").oninput=e=>{$("outgoingValue").textContent=e.target.value+"%";};
+$("outgoingLevel").onchange=async e=>{try{
+    const response=await fetch("/brain/sociability",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({value:Number(e.target.value)/100})});
+    if(!response.ok)throw Error("Sociability could not be saved.");
+}catch(err){skillError(err)}};
+$("refreshSkills").onclick=()=>refreshLessons().catch(skillError);
+$("exportSkill").onclick=async()=>{try{
+    const name=$("skillNames").value;if(!name)throw Error("Select a saved lesson.");
+    const lesson=await lessonAction({action:"export",name}),url=URL.createObjectURL(new Blob([JSON.stringify(lesson,null,2)],{type:"application/json"}));
+    const link=document.createElement("a");link.href=url;link.download="placement-lesson.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}catch(e){skillError(e)}};
+$("importSkill").onclick=()=>$("skillFile").click();
+$("skillFile").onchange=async event=>{try{
+    const file=event.target.files[0];if(!file)return;if(file.size>16000)throw Error("Choose a lesson under 16 KB.");
+    await lessonAction({action:"import",lesson:JSON.parse(await file.text())});await refreshLessons();
+}catch(e){skillError(e)}finally{event.target.value=""}};
+init().catch(e=>displayStatus(e.message));
+</script></body></html>

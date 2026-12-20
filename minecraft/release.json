@@ -1,0 +1,11 @@
+{
+  "game": "26.3",
+  "build": 253,
+  "java": 25,
+  "channel": "STABLE",
+  "paper_url": "https://fill-data.papermc.io/v1/objects/f9df8e19f4bdee97dbded48095391ea69c64342a4e19624db4f5e0d0136dfe0b/paper-26.3-253.jar",
+  "paper_sha256": "f9df8e19f4bdee97dbded48095391ea69c64342a4e19624db4f5e0d0136dfe0b",
+  "mojang_url": "https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar",
+  "mojang_sha1": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
+  "mojang_manifest": "https://piston-meta.mojang.com/v1/packages/969f7ab0ce024e8dcf95372971bcf291b34ed9f7/26.3.json"
+}
